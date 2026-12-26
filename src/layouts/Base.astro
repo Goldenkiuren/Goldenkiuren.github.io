@@ -40,7 +40,7 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="en" href={new URL(url(`en/${path}`), Astro.site)} />
-    <link rel="alternate" hreflang="pt-BR" href={new URL(url(`pt/${path}`), Astro.site)} />
+    <link rel="alternate" hreflang="pt" href={new URL(url(`pt/${path}`), Astro.site)} />
     <link rel="alternate" hreflang="x-default" href={new URL(url(`en/${path}`), Astro.site)} />
     <link rel="icon" href={url('favicon.svg') + '?v=ball'} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png') + '?v=ball'} />
@@ -99,7 +99,7 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
           <a href={`${home}#others`}>{s.nav.others}</a>
         </nav>
 
-        <a class="lang-switch" href={altHref} hreflang={alt === 'pt' ? 'pt-BR' : 'en'} data-lang-switch={alt} aria-label={s.switchLabel} title={s.switchLabel}>
+        <a class="lang-switch" href={altHref} hreflang={alt === 'pt' ? 'pt' : 'en'} data-lang-switch={alt} aria-label={s.switchLabel} title={s.switchLabel}>
           <Icon name="globe" />
           <span class="lang-current" aria-hidden="true">{lang.toUpperCase()}</span>
           <span class="lang-sep" aria-hidden="true">/</span>

@@ -29,6 +29,7 @@ Then open http://localhost:4321. The page reloads when you save a file.
 | Hero (sky, sea, fish, grass) | `src/components/Hero.astro`, with its pieces in `src/components/aero/` |
 | Link preview images (made at build time from each project's screenshot) | `src/pages/og/[lang]/[slug].png.ts` |
 | Colors and fonts | `src/styles/global.css` |
+| Sitemap for search engines (made at build time) and the robots file | `astro.config.mjs` and `public/robots.txt` |
 
 ### Adding or editing a project
 
