@@ -1,0 +1,64 @@
+---
+// A butterfly with blue glass wings that flutters and drifts.
+interface Props {
+  size?: number;
+  style?: string;
+}
+const { size = 70, style = '' } = Astro.props;
+---
+
+<div class="butterfly" style={`width:${size}px;${style}`} aria-hidden="true">
+  <svg viewBox="0 0 80 64">
+    <g class="wing wing--l">
+      <path d="M40 30 C 30 4 4 -2 5 18 C 6 31 24 34 40 31 Z" fill="url(#g-wing)" stroke="#0b3f96" stroke-width="1"></path>
+      <path d="M40 33 C 27 35 10 45 16 56 C 24 63 36 48 40 33 Z" fill="url(#g-wing)" stroke="#0b3f96" stroke-width="1"></path>
+      <path d="M12 12 C 18 8 26 12 30 20" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"></path>
+      <circle cx="16" cy="22" r="3" fill="#fff" opacity=".8"></circle>
+    </g>
+    <g class="wing wing--r">
+      <path d="M40 30 C 50 4 76 -2 75 18 C 74 31 56 34 40 31 Z" fill="url(#g-wing)" stroke="#0b3f96" stroke-width="1"></path>
+      <path d="M40 33 C 53 35 70 45 64 56 C 56 63 44 48 40 33 Z" fill="url(#g-wing)" stroke="#0b3f96" stroke-width="1"></path>
+      <path d="M50 20 C 54 12 62 8 68 12" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"></path>
+    </g>
+    <ellipse cx="40" cy="34" rx="2.6" ry="13" fill="#0a2550"></ellipse>
+    <path d="M39 21 C 36 14 33 10 30 8 M41 21 C 44 14 47 10 50 8" stroke="#0a2550" stroke-width="1.2" fill="none"></path>
+  </svg>
+</div>
+
+<style>
+  .butterfly {
+    position: absolute;
+    animation: drift 9s ease-in-out infinite;
+    filter: drop-shadow(0 8px 8px rgba(0, 50, 120, 0.25));
+  }
+  .wing {
+    transform-box: view-box;
+    transform-origin: 40px 32px;
+    animation: flap 0.38s ease-in-out infinite alternate;
+  }
+  .wing--r {
+    animation-name: flap-r;
+  }
+  @keyframes flap {
+    to {
+      transform: scaleX(0.3);
+    }
+  }
+  @keyframes flap-r {
+    to {
+      transform: scaleX(0.3);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-6deg);
+    }
+    33% {
+      transform: translate(40px, -26px) rotate(8deg);
+    }
+    66% {
+      transform: translate(-20px, -44px) rotate(-2deg);
+    }
+  }
+</style>

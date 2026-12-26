@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1280px; height: 720px; overflow: hidden; font-family: 'DejaVu Sans Mono', monospace; color: #1a1530;
+  background: #1c1236; background-image: radial-gradient(#2c1d52 1.5px, transparent 1.5px); background-size: 14px 14px; }
+.win { position: absolute; left: 22px; right: 22px; top: 0; bottom: 0; background: #fbf3df; border: 3px solid #120b24; border-top: 0; }
+.bar { height: 40px; background: #2456a8; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 18px; border-bottom: 3px solid #120b24; }
+.bar .r { color: #ffd23f; font-size: 16px; }
+.abs { position: absolute; }
+.box { border: 3px solid #120b24; background: #fffaf0; box-shadow: 4px 4px 0 #120b24; }
+.hd { font-size: 15px; padding: 6px 10px; border-bottom: 3px solid #120b24; display: flex; justify-content: space-between; align-items: baseline; }
+.hd small { font-size: 12px; opacity: .85; }
+.label { font-size: 13px; color: #6b5f86; }
+/* models */
+.grp { padding: 12px 12px 14px; border-bottom: 2px dashed #d9cdb0; }
+.grp:last-child { border-bottom: 0; }
+.gt { font-size: 15px; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.gt .sq { width: 14px; height: 14px; border: 2px solid #120b24; }
+.gt .c { margin-left: auto; font-size: 12px; color: #6b5f86; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 12.5px; padding: 2px 6px; border: 1.5px solid #120b24; background: #fff; }
+/* stages */
+.st .hd { background: #2456a8; color: #fff; }
+.st .hd .n { background: #ffd23f; color: #120b24; border: 2px solid #120b24; padding: 0 6px; margin-right: 8px; font-size: 13px; }
+.st .tx { font-size: 13px; line-height: 1.45; padding: 7px 10px 0; }
+.st .chips { padding: 7px 10px 9px; gap: 4px; }
+.st .chip { font-size: 12px; padding: 1px 5px; }
+.st.alt .hd { background: #efe4c6; color: #1a1530; }
+.st.alt .hd .n { background: #fffaf0; }
+.cell { background: #efe4c6; background-image: radial-gradient(#cdbf99 1.2px, transparent 1.2px); background-size: 12px 12px; }
+.mid { text-align: center; font-size: 13px; line-height: 1.5; padding: 8px 10px; }
+.mid b { font-weight: bold; font-size: 15px; }
+.cache { background: #14102a; color: #c9f2d4; }
+.cache .hd { border-bottom-color: #2c2450; color: #fff; }
+</style></head><body><div class="win">
+<div class="bar"><span>llm-nas: how 25 models guide an evolutionary search</span><span class="r">NAS-Bench-201</span></div>
+
+<!-- arrows -->
+<svg class="abs" style="left:0;top:0" width="1236" height="720" viewBox="0 0 1236 720">
+ <defs><marker id="a" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#120b24"/></marker></defs>
+ <g stroke="#120b24" stroke-width="3" fill="none" marker-end="url(#a)">
+  <path d="M410,436 L466,436"/>
+  <path d="M600,318 L600,352"/>
+  <path d="M736,410 L772,410 L772,128 L792,128"/>
+  <path d="M772,294 L792,294"/>
+  <path d="M772,410 L772,453 L792,453"/>
+  <path d="M772,453 L772,615 L792,615"/>
+ </g>
+</svg>
+
+<!-- models -->
+<div class="abs box" style="left:16px;top:56px;width:394px;height:640px">
+ <div class="hd" style="background:#120b24;color:#fff">Models<small>25 configurations · 5 kinds</small></div>
+ <div class="grp"><div class="gt"><span class="sq" style="background:#5b8def"></span>Text LLMs<span class="c">10</span></div><div class="chips">
+  <span class="chip">qwen2.5:7b</span><span class="chip">llama3.1:8b</span><span class="chip">mistral:7b</span><span class="chip">gemma2:9b</span><span class="chip">qwen2.5:32b</span><span class="chip">phi4</span><span class="chip">phi4-mini</span><span class="chip">qwen2.5-coder:7b</span><span class="chip">qwen3.5:9b</span><span class="chip">claude-haiku-5.5</span></div></div>
+ <div class="grp"><div class="gt"><span class="sq" style="background:#38c9b0"></span>State-space models<span class="c">3</span></div><div class="chips">
+  <span class="chip">falcon3-mamba:7b</span><span class="chip">granite4:tiny-h</span><span class="chip">nemotron-3.5-lightning</span></div></div>
+ <div class="grp"><div class="gt"><span class="sq" style="background:#ff8a3d"></span>Decision models<span class="c">9</span></div><div class="chips">
+  <span class="chip">kev-0.8b</span><span class="chip">kev-4b</span><span class="chip">kev-9b</span><span class="chip">laya</span><span class="chip">jev-1.14</span><span class="chip">pplx-decider-v1.2</span><span class="chip">pplx-decider-flash-v1.2</span><span class="chip">microsoft-decision-1</span><span class="chip">gpt-6-luna-decisions</span></div></div>
+ <div class="grp"><div class="gt"><span class="sq" style="background:#ff6fa8"></span>Logit readouts<span class="c">2</span></div><div class="chips">
+  <span class="chip">semif-qwen2.5:7b</span><span class="chip">semif-phi4</span></div></div>
+ <div class="grp"><div class="gt"><span class="sq" style="background:#ffd23f"></span>Diffusion LM<span class="c">1</span></div><div class="chips">
+  <span class="chip">dream-7b</span></div></div>
+ <div class="grp" style="font-size:12px;color:#6b5f86;line-height:1.5">Run locally with Ollama and Hugging Face, on the PCAD cluster with SLURM, and through APIs.</div>
+</div>
+
+<!-- benchmark -->
+<div class="abs box" style="left:466px;top:56px;width:270px;height:262px">
+ <div class="hd">Search space<small>NAS-Bench-201</small></div>
+ <div class="cell" style="height:132px;border-bottom:3px solid #120b24">
+  <svg width="264" height="132" viewBox="0 0 264 132">
+   <g stroke="#120b24" stroke-width="2.5" fill="none">
+    <path d="M38,66 L100,30"/>
+    <path d="M38,66 L164,102"/>
+    <path d="M100,30 L164,102"/>
+    <path d="M38,66 Q132,-6 226,66" stroke-dasharray="5 4"/>
+    <path d="M100,30 L226,66"/>
+    <path d="M164,102 L226,66"/>
+   </g>
+   <g font-family="DejaVu Sans Mono" font-size="13" text-anchor="middle">
+    <rect x="25" y="53" width="26" height="26" fill="#fffaf0" stroke="#120b24" stroke-width="2.5"/><text x="38" y="71">0</text>
+    <rect x="87" y="17" width="26" height="26" fill="#fffaf0" stroke="#120b24" stroke-width="2.5"/><text x="100" y="35">1</text>
+    <rect x="151" y="89" width="26" height="26" fill="#fffaf0" stroke="#120b24" stroke-width="2.5"/><text x="164" y="107">2</text>
+    <rect x="213" y="53" width="26" height="26" fill="#fffaf0" stroke="#120b24" stroke-width="2.5"/><text x="226" y="71">3</text>
+   </g>
+  </svg>
+ </div>
+ <div class="mid"><b>15,625</b> architectures<br>5 operations on 6 edges<br>24 one-edit neighbors each</div>
+</div>
+
+<!-- cache -->
+<div class="abs box cache" style="left:466px;top:356px;width:270px;height:168px">
+ <div class="hd">π, the model's guidance</div>
+ <div class="mid" style="color:#c9f2d4;line-height:1.65;padding-top:16px">Each model ranks the<br>24 neighbors of every<br>architecture, once<br><span style="color:#ffd23f">cached, reused by every search</span></div>
+</div>
+
+<!-- datasets -->
+<div class="abs box" style="left:466px;top:548px;width:270px;height:148px">
+ <div class="hd">Datasets</div>
+ <div class="mid" style="line-height:1.9">CIFAR-10<br>CIFAR-100<br>ImageNet16-120</div>
+</div>
+
+<!-- stages -->
+<div class="abs box st" style="left:796px;top:56px;width:420px;height:146px">
+ <div class="hd"><span><span class="n">1</span>Ranking</span><small>Q1</small></div>
+ <div class="tx">Does the model pick the best neighbor more often than chance?</div>
+ <div class="chips"><span class="chip">presentation order</span><span class="chip">anonymized names</span><span class="chip">repeated calls</span><span class="chip">hand-written rules</span></div>
+</div>
+<div class="abs box st" style="left:796px;top:216px;width:420px;height:156px">
+ <div class="hd"><span><span class="n">2</span>Search</span><small>Q2</small></div>
+ <div class="tx">π becomes the mutation operator of regularized evolution, against control operators, 100 runs each</div>
+ <div class="chips"><span class="chip">llm</span><span class="chip">random</span><span class="chip">fixed_random</span><span class="chip">oracle_greedy</span><span class="chip">llm_stochastic</span></div>
+</div>
+<div class="abs box st" style="left:796px;top:386px;width:420px;height:134px">
+ <div class="hd"><span><span class="n">3</span>Mixing</span><small>Q3</small></div>
+ <div class="tx">Random mutation with chance ε, π with 1 − ε, to find the most efficient mix</div>
+ <div class="chips"><span class="chip">ε = 0</span><span class="chip">0.1</span><span class="chip">0.2</span><span class="chip">…</span><span class="chip">0.9</span><span class="chip">ε = 1</span></div>
+</div>
+<div class="abs box st alt" style="left:796px;top:534px;width:420px;height:162px">
+ <div class="hd"><span><span class="n">+</span>No repetition</span><small>Q4</small></div>
+ <div class="tx">π skips any neighbor that leads to an architecture the search already evaluated, with no parameter to tune</div>
+ <div class="chips"><span class="chip">llm_memory</span><span class="chip">random_memory</span><span class="chip">fixed_random_memory</span><span class="chip">hand-written rules</span><span class="chip">120 operation orders</span></div>
+</div>
+
+</div></body></html>

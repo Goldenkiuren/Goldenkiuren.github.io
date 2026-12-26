@@ -1,0 +1,325 @@
+---
+import Icon from './Icon.astro';
+import Fish from './aero/Fish.astro';
+import Butterfly from './aero/Butterfly.astro';
+import Globe from './aero/Globe.astro';
+import Bubbles from './aero/Bubbles.astro';
+import Grass from './aero/Grass.astro';
+import Cloud from './aero/Cloud.astro';
+import Seaweed from './aero/Seaweed.astro';
+import { links, name } from '../data/profile';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const s = t(lang);
+const [first, ...rest] = name.split(' ');
+---
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero-scene" aria-hidden="true">
+    <!-- sky -->
+    <div class="sky">
+      <div class="sun-rays"></div>
+      <div class="sun"></div>
+      <div class="flare flare--1"></div>
+      <div class="flare flare--2"></div>
+      <div class="flare flare--3"></div>
+      <Cloud width={300} style="left:4%;top:13%" dur={60} />
+      <Cloud width={220} style="left:60%;top:14%" dur={80} />
+      <Cloud width={340} style="right:-4%;top:24%" dur={70} />
+      <Cloud width={180} style="left:30%;top:30%;opacity:.85" dur={90} />
+      <Butterfly size={78} style="right:22%;top:18%" />
+      <Butterfly size={46} style="left:52%;top:34%;animation-delay:-4s" />
+    </div>
+
+    <!-- water -->
+    <div class="water">
+      <svg class="surface" viewBox="0 0 2880 60" preserveAspectRatio="none">
+        <path d="M0 30 Q 180 6 360 30 T 720 30 T 1080 30 T 1440 30 T 1800 30 T 2160 30 T 2520 30 T 2880 30 V60 H0Z" fill="#4fc0f5"></path>
+        <path d="M0 30 Q 180 6 360 30 T 720 30 T 1080 30 T 1440 30 T 1800 30 T 2160 30 T 2520 30 T 2880 30" stroke="#fff" stroke-width="4" fill="none" opacity=".9"></path>
+      </svg>
+      <div class="caustics"></div>
+      <div class="caustics caustics--b"></div>
+      <div class="shafts"><i></i><i></i><i></i><i></i><i></i></div>
+      <Bubbles count={22} seed={11} />
+      <Fish kind="clown" size={92} top="22%" dur={38} delay={6} />
+      <Fish kind="tang" size={70} top="44%" dur={30} delay={20} reverse />
+      <Fish kind="blue" size={110} top="60%" dur={46} delay={30} />
+      <Fish kind="red" size={56} top="32%" dur={26} delay={2} reverse />
+      <Fish kind="clown" size={50} top="70%" dur={34} delay={14} reverse />
+      <div class="disc"></div>
+      <Seaweed seed={9} count={6} height={300} style="left:-30px;width:300px;height:300px" />
+      <Seaweed seed={4} count={6} height={260} style="right:-20px;width:300px;height:260px" />
+      <Grass height={180} seed={7} />
+    </div>
+
+    <!-- floating globe on the surface -->
+    <Globe size={190} style="right:7%;top:calc(var(--waterline) - 130px)" />
+  </div>
+
+  <div class="container hero-inner">
+    <div class="win hero-win reveal">
+      <div class="win-bar">
+        <span class="win-icon"></span>
+        <span>{name} · Portfolio</span>
+        <span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span>
+      </div>
+      <div class="win-body hero-body">
+        <p class="pill-green hero-role">{s.hero.role}</p>
+        <h1 id="hero-title" class="hero-name">
+          <span>{first}</span>
+          <span>{rest.join(' ')}</span>
+        </h1>
+        <p class="hero-tagline">{s.hero.tagline}</p>
+        <div class="hero-cta">
+          <a class="btn btn--primary" href="#ai">
+            {s.hero.ctaProjects}
+            <Icon name="arrow-down" />
+          </a>
+          <a class="btn" href={links.github} target="_blank" rel="me noopener">
+            <Icon name="github" /> GitHub
+          </a>
+          <a class="btn" href={links.linkedin} target="_blank" rel="me noopener">
+            <Icon name="linkedin" /> LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --waterline: 54%;
+    position: relative;
+    min-height: max(760px, 100svh);
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .hero-scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* ---------- sky ---------- */
+  .sky {
+    position: absolute;
+    inset: 0 0 calc(100% - var(--waterline)) 0;
+    background: linear-gradient(180deg, #0a63c9 0%, #1f8ae6 30%, #5cbcf5 62%, #b9e7ff 92%, #e2f6ff 100%);
+    overflow: hidden;
+  }
+  .sun {
+    position: absolute;
+    right: 14%;
+    top: -60px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 18%, rgba(255, 255, 255, 0.85) 26%, rgba(255, 250, 220, 0.35) 45%, transparent 70%);
+  }
+  .sun-rays {
+    position: absolute;
+    right: calc(14% + 150px - 900px);
+    top: calc(90px - 900px);
+    width: 1800px;
+    height: 1800px;
+    background: repeating-conic-gradient(rgba(255, 255, 255, 0.16) 0deg 4deg, transparent 4deg 11deg);
+    -webkit-mask: radial-gradient(circle, #000 0 8%, transparent 46%);
+    mask: radial-gradient(circle, #000 0 8%, transparent 46%);
+    animation: rays 120s linear infinite;
+  }
+  @keyframes rays {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .flare {
+    position: absolute;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+  }
+  .flare--1 {
+    right: 30%;
+    top: 30%;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle, rgba(160, 255, 200, 0.45), transparent 70%);
+  }
+  .flare--2 {
+    right: 38%;
+    top: 48%;
+    width: 34px;
+    height: 34px;
+    background: radial-gradient(circle, rgba(255, 220, 140, 0.6), transparent 70%);
+  }
+  .flare--3 {
+    right: 26%;
+    top: 20%;
+    width: 120px;
+    height: 120px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    background: radial-gradient(circle, transparent 60%, rgba(180, 230, 255, 0.25));
+  }
+
+  /* ---------- water ---------- */
+  .water {
+    position: absolute;
+    inset: calc(var(--waterline) - 26px) 0 0 0;
+    background: linear-gradient(180deg, #4fc0f5 0%, #239ce8 22%, #0b74cf 60%, #075cb0 100%);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .surface {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 200%;
+    max-width: none;
+    height: 54px;
+    animation: wave 14s linear infinite;
+  }
+  @keyframes wave {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .water .caustics {
+    top: 30px;
+    -webkit-mask: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 85%);
+    mask: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 85%);
+  }
+  .shafts i {
+    position: absolute;
+    top: 0;
+    width: 120px;
+    height: 120%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 75%);
+    transform-origin: top;
+    animation: shaft 7s ease-in-out infinite alternate;
+  }
+  .shafts i:nth-child(1) {
+    left: 12%;
+    transform: rotate(16deg);
+  }
+  .shafts i:nth-child(2) {
+    left: 34%;
+    width: 70px;
+    transform: rotate(12deg);
+    animation-delay: -2s;
+  }
+  .shafts i:nth-child(3) {
+    left: 55%;
+    width: 160px;
+    transform: rotate(10deg);
+    animation-delay: -4s;
+  }
+  .shafts i:nth-child(4) {
+    left: 74%;
+    width: 60px;
+    transform: rotate(8deg);
+    animation-delay: -1s;
+  }
+  .shafts i:nth-child(5) {
+    left: 88%;
+    width: 110px;
+    transform: rotate(6deg);
+    animation-delay: -5s;
+  }
+  @keyframes shaft {
+    from {
+      opacity: 0.35;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+  .disc {
+    position: absolute;
+    right: 24%;
+    bottom: 70px;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #075cb0 0 9%, rgba(255, 255, 255, 0.9) 10% 12%, transparent 13%),
+      radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), transparent 40%),
+      conic-gradient(from 20deg, #e9f3ff, #ffd6f0, #c4f1ff, #e2ffd0, #fff2c4, #d8d0ff, #e9f3ff);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+      0 10px 20px rgba(0, 40, 100, 0.35);
+    animation: disc-spin 12s linear infinite;
+    opacity: 0.95;
+  }
+  @keyframes disc-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ---------- the window ---------- */
+  .hero-inner {
+    position: relative;
+    padding-top: calc(var(--header-h) + 2rem);
+    padding-bottom: 4rem;
+  }
+  .hero-win {
+    max-width: 720px;
+  }
+  .hero-body {
+    padding: clamp(1.4rem, 3vw, 2.4rem) clamp(1.4rem, 3.4vw, 2.8rem) clamp(1.6rem, 3vw, 2.4rem);
+    background:
+      radial-gradient(600px 220px at 85% 0%, rgba(150, 220, 255, 0.35), transparent 70%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(240, 249, 255, 0.92));
+  }
+  .hero-role {
+    margin: 0 0 1rem;
+  }
+  .hero-name {
+    font-size: clamp(2.8rem, 7.4vw, 5.6rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    margin: 0 0 0.7em;
+    color: var(--aero);
+    -webkit-box-reflect: below -0.1em linear-gradient(transparent 70%, rgba(255, 255, 255, 0.3));
+    text-shadow:
+      0 1px 0 #fff,
+      0 8px 20px rgba(30, 140, 230, 0.28);
+  }
+  .hero-name span {
+    display: block;
+  }
+  .hero-tagline {
+    font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+    color: var(--ink-soft);
+    max-width: 34rem;
+    margin: 0 0 1.6rem;
+  }
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .hero {
+      --waterline: 46%;
+    }
+    .hero :global(.globe),
+    .disc {
+      display: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .hero-inner {
+      width: calc(100% - 1.2rem);
+    }
+  }
+</style>

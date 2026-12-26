@@ -1,0 +1,23 @@
+---
+// Bubbles rising through their parent. Positions are fixed at build time.
+import { rng } from '../../lib/random';
+interface Props {
+  count?: number;
+  seed?: number;
+  min?: number;
+  max?: number;
+}
+const { count = 16, seed = 1, min = 8, max = 34 } = Astro.props;
+const rand = rng(seed);
+const items = Array.from({ length: count }, () => ({
+  left: +(rand() * 100).toFixed(1),
+  s: Math.round(min + rand() * (max - min)),
+  d: +(9 + rand() * 12).toFixed(1),
+  delay: -+(rand() * 20).toFixed(1),
+  wobble: Math.round((rand() - 0.5) * 50),
+}));
+---
+
+<div class="bubbles" aria-hidden="true">
+  {items.map((b) => <i class="aero-bubble" style={`left:${b.left}%;--s:${b.s}px;--d:${b.d}s;--delay:${b.delay}s;--wobble:${b.wobble}px`} />)}
+</div>

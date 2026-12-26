@@ -1,0 +1,117 @@
+---
+// A glossy tropical fish, drawn facing right. Swims across its parent when `swim` is set.
+interface Props {
+  kind?: 'clown' | 'tang' | 'blue' | 'red';
+  size?: number;
+  top?: string;
+  dur?: number;
+  delay?: number;
+  reverse?: boolean;
+}
+const { kind = 'clown', size = 80, top = '50%', dur = 34, delay = 0, reverse = false } = Astro.props;
+const fill = { clown: 'url(#f-clown)', tang: 'url(#f-tang)', blue: 'url(#f-blue)', red: 'url(#f-red)' }[kind];
+// where the fish sits when motion is reduced: the point of its swim it starts at
+const frac = dur > 0.01 ? ((delay % dur) + dur) % dur / dur : 0.5;
+const restFrac = reverse ? 1 - frac : frac;
+const fin = { clown: '#ff8a2a', tang: '#ffc400', blue: '#ffd23f', red: '#ff7a60' }[kind];
+---
+
+<div
+  class:list={['fish', { 'fish--rev': reverse }]}
+  style={`top:${top};width:${size}px;--dur:${dur}s;--delay:${-delay}s;--rest:${restFrac.toFixed(3)}`}
+  aria-hidden="true"
+>
+  <svg class="fish-body" viewBox="0 0 100 60">
+    <path d="M16 30 L1 13 C 6 24 6 36 1 47 Z" fill={fin} stroke="rgba(0,0,0,.25)" stroke-width=".8"></path>
+    <path d="M40 12 C 50 1 66 3 71 15 C 60 12 50 12 40 15 Z" fill={fin} opacity=".95"></path>
+    <path d="M44 47 C 50 56 60 56 64 47 Z" fill={fin} opacity=".9"></path>
+    <path d="M12 30 C 24 8 62 4 80 22 C 87 27 87 33 80 38 C 62 56 24 52 12 30 Z" fill={fill} stroke="rgba(0,0,0,.28)" stroke-width=".8"></path>
+    {
+      kind === 'clown' && (
+        <g clip-path="url(#c-fish)">
+          <rect x="30" y="0" width="9" height="60" fill="#fff" stroke="#1b1b1b" stroke-width="1.6" />
+          <rect x="54" y="0" width="8" height="60" fill="#fff" stroke="#1b1b1b" stroke-width="1.6" />
+        </g>
+      )
+    }
+    {
+      kind === 'blue' && (
+        <g clip-path="url(#c-fish)">
+          <path d="M20 26 C 40 16 60 18 78 28" stroke="#0b2d80" stroke-width="4" fill="none" />
+          <path d="M24 36 C 42 30 58 32 74 36" stroke="#0b2d80" stroke-width="3" fill="none" />
+        </g>
+      )
+    }
+    {
+      kind === 'tang' && (
+        <g clip-path="url(#c-fish)">
+          <path d="M28 30 C 40 24 54 24 66 30" stroke="#fff6b0" stroke-width="2" fill="none" opacity=".8" />
+        </g>
+      )
+    }
+    <ellipse cx="50" cy="20" rx="26" ry="7" fill="url(#g-gloss)" opacity=".85"></ellipse>
+    <circle cx="71" cy="26" r="5" fill="#fff"></circle>
+    <circle cx="72.5" cy="26" r="3" fill="#111"></circle>
+    <circle cx="73.4" cy="24.8" r="1.1" fill="#fff"></circle>
+  </svg>
+</div>
+
+<style>
+  .fish {
+    position: absolute;
+    left: 0;
+    animation: swim var(--dur) linear var(--delay) infinite;
+    filter: drop-shadow(0 6px 6px rgba(0, 40, 100, 0.25));
+  }
+  .fish-body {
+    width: 100%;
+    animation: bob 3.2s ease-in-out infinite;
+  }
+  .fish--rev {
+    animation-name: swim-back;
+  }
+  .fish--rev .fish-body {
+    transform: scaleX(-1);
+    animation-name: bob-rev;
+  }
+  @keyframes swim {
+    from {
+      transform: translateX(-160px);
+    }
+    to {
+      transform: translateX(calc(100cqw + 160px));
+    }
+  }
+  @keyframes swim-back {
+    from {
+      transform: translateX(calc(100cqw + 160px));
+    }
+    to {
+      transform: translateX(-160px);
+    }
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(-3deg);
+    }
+  }
+  @keyframes bob-rev {
+    0%,
+    100% {
+      transform: scaleX(-1) translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: scaleX(-1) translateY(-8px) rotate(-3deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fish {
+      animation: none !important;
+      transform: translateX(calc(-160px + var(--rest) * (100cqw + 320px)));
+    }
+  }
+</style>

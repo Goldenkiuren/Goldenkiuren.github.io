@@ -1,0 +1,58 @@
+---
+// Swaying kelp ribbons for underwater scenes.
+import { rng } from '../../lib/random';
+interface Props {
+  seed?: number;
+  count?: number;
+  height?: number;
+  style?: string;
+}
+const { seed = 3, count = 7, height = 320, style = '' } = Astro.props;
+const rand = rng(seed);
+const strands = Array.from({ length: count }, (_, i) => {
+  const x = 24 + (i / count) * 250 + rand() * 18;
+  const h = height * (0.5 + rand() * 0.48);
+  const amp = 10 + rand() * 12;
+  const steps = 5;
+  let d = `M${x.toFixed(1)} ${height + 4}`;
+  for (let k = 1; k <= steps; k++) {
+    const y = height - (h * k) / steps;
+    const cx = x + (k % 2 ? amp : -amp);
+    d += ` Q ${cx.toFixed(1)} ${(y + h / steps / 2).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  return { d, w: (9 + rand() * 7).toFixed(1), delay: -(rand() * 5).toFixed(1), dur: (4 + rand() * 3).toFixed(1) };
+});
+---
+
+<svg class="seaweed" viewBox={`0 0 300 ${height}`} style={style} aria-hidden="true">
+  {
+    strands.map((s) => (
+      <g class="strand" style={`animation-delay:${s.delay}s;animation-duration:${s.dur}s`}>
+        <path d={s.d} stroke="url(#g-weed)" stroke-width={s.w} fill="none" stroke-linecap="round" />
+        <path d={s.d} stroke="#d6ffb0" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round" transform="translate(-2 0)" />
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .seaweed {
+    position: absolute;
+    bottom: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .strand {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: weed 5s ease-in-out infinite alternate;
+  }
+  @keyframes weed {
+    from {
+      transform: skewX(-7deg);
+    }
+    to {
+      transform: skewX(7deg);
+    }
+  }
+</style>

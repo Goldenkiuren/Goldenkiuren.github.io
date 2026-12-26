@@ -1,0 +1,1075 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import Bubbles from '../../../components/aero/Bubbles.astro';
+import Grass from '../../../components/aero/Grass.astro';
+import Cloud from '../../../components/aero/Cloud.astro';
+import Butterfly from '../../../components/aero/Butterfly.astro';
+import { t, type Lang } from '../../../i18n/ui';
+import { url } from '../../../lib/url';
+import { categories, getProjects, projectLang, projectSlug, type Project } from '../../../lib/projects';
+
+export async function getStaticPaths() {
+  const all = await getCollection('projects', (p) => !p.data.placeholder);
+  return all.map((project) => ({
+    params: { lang: projectLang(project), slug: projectSlug(project) },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const slug = Astro.params.slug as string;
+const s = t(lang);
+const d = project.data;
+const { Content } = await render(project);
+
+// neighbours within the same category, for prev/next links
+const siblings = (await getProjects(lang, d.category)).filter((p) => !p.data.placeholder);
+const idx = siblings.findIndex((p) => projectSlug(p) === slug);
+const prev = idx > 0 ? siblings[idx - 1] : undefined;
+const next = idx < siblings.length - 1 ? siblings[idx + 1] : undefined;
+const cat = categories[d.category];
+const section = cat.section;
+---
+
+<Base lang={lang} path={`projects/${slug}/`} title={d.title} description={d.summary}>
+  <article class:list={['project', `project--${d.category}`]}>
+    <header class="project-hero">
+      <div class="scene ph-scene" aria-hidden="true">
+        <div class="ph-rays"></div>
+        <Cloud width={240} style="right:26%;top:9%" dur={70} />
+        <Cloud width={200} style="right:4%;top:58%" dur={80} />
+        <Butterfly size={52} style="right:40%;top:16%" />
+        <Bubbles count={10} seed={61} />
+        <Grass height={110} seed={19} flowers={false} />
+      </div>
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <a class="back" href={url(`${lang}/#${section}`)}><Icon name="arrow-left" />{d.category === 'research' ? s.nav.research : s.project.back}</a>
+          <p class="eyebrow">{s.nav[cat.nav]}</p>
+          <h1 class:list={['project-title', { 'project-title--mid': d.title.length > 40 && d.title.length <= 60, 'project-title--long': d.title.length > 60 }]}>{d.title}</h1>
+          {d.subtitle && <p class="project-subtitle">{d.subtitle}</p>}
+          <p class="project-summary">{d.summary}</p>
+          <div class="actions">
+            {
+              d.repo && (
+                <a class="btn btn--primary" href={d.repo} target="_blank" rel="noopener">
+                  <Icon name="github" />
+                  {s.project.repo}
+                </a>
+              )
+            }
+            {
+              d.demo && (
+                <a class="btn btn--ghost" href={d.demo} target="_blank" rel="noopener">
+                  <Icon name="external" />
+                  {s.project.demo}
+                </a>
+              )
+            }
+          </div>
+        </div>
+        <div class="win cover-win">
+          <div class="win-bar wrap-bar"><span class="win-icon"></span><span class="cover-name">{d.title}</span><span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span></div>
+          <div class="win-body hero-cover">
+          <a class="zoom" href={url(d.imageFull ?? d.image)} data-zoom aria-label={s.project.enlarge}>
+            <img class="cover-img" src={url(d.image)} alt={d.imageAlt ?? ''} decoding="async" />
+          </a>
+        </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="container body-grid">
+      <aside class="meta" aria-label="Project details">
+        <dl>
+          <div>
+            <dt>{s.project.year}</dt>
+            <dd>{d.year}</dd>
+          </div>
+          {
+            d.context && (
+              <div>
+                <dt>{s.project.context}</dt>
+                <dd>{d.context}</dd>
+              </div>
+            )
+          }
+          {
+            d.team && d.team.length > 0 && (
+              <div>
+                <dt>{s.project.team}</dt>
+                <dd>
+                  {d.team.map((m) =>
+                    m.startsWith('@') ? (
+                      <a class="member" href={`https://github.com/${m.slice(1)}`} target="_blank" rel="noopener">{m.slice(1)}</a>
+                    ) : (
+                      <span class="member">{m}</span>
+                    )
+                  )}
+                </dd>
+              </div>
+            )
+          }
+          {
+            d.tags.length > 0 && (
+              <div>
+                <dt>{s.project.stack}</dt>
+                <dd>
+                  <ul class="tags">
+                    {d.tags.map((tag) => (
+                      <li class="tag">{tag}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </aside>
+
+      <div class="win prose-win">
+        <div class="win-bar wrap-bar"><span class="win-icon"></span><span class="cover-name">{d.title}</span><span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span></div>
+        <div class="win-body prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    {(prev || next) && (
+    <nav class="container pager" aria-label={s.project.next}>
+      {
+        prev ? (
+          <a class="pager-link" href={url(`${lang}/projects/${projectSlug(prev)}/`)}>
+            <span class="pager-label">
+              <Icon name="arrow-left" />
+              {s.project.prev}
+            </span>
+            <span class="pager-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a class="pager-link pager-link--next" href={url(`${lang}/projects/${projectSlug(next)}/`)}>
+            <span class="pager-label">
+              {s.project.next}
+              <Icon name="arrow-right" />
+            </span>
+            <span class="pager-title">{next.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+    )}
+  </article>
+
+  <dialog class="lightbox" aria-label={s.project.enlarge}>
+    <button class="lightbox-close" type="button" aria-label={s.project.close}>×</button>
+    <div class="lightbox-scroll"><img alt="" /></div>
+  </dialog>
+</Base>
+
+<script>
+  // demo videos loop on their own, except for visitors who ask for less motion
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLVideoElement>('.prose video[autoplay]').forEach((v) => {
+      v.autoplay = false;
+      v.pause();
+      v.controls = true;
+    });
+  }
+
+  // gameplay videos show a poster until clicked, so YouTube only loads for visitors who press play
+  document.querySelectorAll<HTMLAnchorElement>('.prose a.yt-play[data-yt]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1&rel=0`;
+      frame.title = a.dataset.title ?? '';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.className = 'yt-frame';
+      a.replaceWith(frame);
+      frame.focus();
+    });
+  });
+
+  // images open full size in a dialog. On a phone the image keeps a readable size and scrolls sideways
+  const box = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (box) {
+    const big = box.querySelector('img')!;
+    const open = (src: string, alt: string) => {
+      big.src = src;
+      big.alt = alt;
+      box.showModal();
+      const scroller = box.querySelector('.lightbox-scroll')!;
+      scroller.scrollLeft = 0;
+    };
+    document.querySelectorAll<HTMLAnchorElement>('a[data-zoom]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        open(a.href, a.querySelector('img')?.alt ?? '');
+      });
+    });
+    document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
+      if (img.closest('a')) return;
+      img.classList.add('zoomable');
+      img.addEventListener('click', () => open(img.currentSrc || img.src, img.alt));
+    });
+    box.addEventListener('click', (e) => {
+      // a tap on the dark area or the button closes, a tap on the image does not
+      if (e.target !== big) box.close();
+    });
+  }
+</script>
+
+<style>
+  .prose :global(figure.demo video) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* YouTube gameplay videos, poster first and the player after a click */
+  .prose :global(figure.yt .yt-play),
+  .prose :global(figure.yt .yt-frame) {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .prose :global(figure.yt .yt-play) {
+    text-decoration: none;
+  }
+  .prose :global(figure.yt .yt-play img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.2s;
+  }
+  .prose :global(figure.yt .yt-button) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s;
+  }
+  .prose :global(figure.yt .yt-button::after) {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-style: solid;
+    border-color: transparent transparent transparent #fff;
+  }
+  .prose :global(figure.yt .yt-play:hover img),
+  .prose :global(figure.yt .yt-play:focus-visible img) {
+    filter: brightness(0.8);
+  }
+  .prose :global(figure.yt .yt-play:hover .yt-button),
+  .prose :global(figure.yt .yt-play:focus-visible .yt-button) {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .prose :global(figure.demo figcaption) {
+    margin-top: 0.7rem;
+    line-height: 1.6;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    margin-bottom: 1.8rem;
+  }
+  .back :global(svg) {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.2s;
+  }
+  .back:hover :global(svg) {
+    transform: translateX(-4px);
+  }
+  .eyebrow {
+    display: inline-flex;
+  }
+  .project-title {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    -webkit-background-clip: text;
+    margin-bottom: 0.4em;
+  }
+  .project-subtitle {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .project-summary {
+    font-size: 1.12rem;
+    max-width: 36rem;
+    margin-bottom: 1.8rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+  .hero-cover {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .zoom {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: zoom-in;
+  }
+  .prose :global(img.zoomable) {
+    cursor: zoom-in;
+  }
+
+  /* full-size image viewer */
+  .lightbox {
+    max-width: none;
+    max-height: none;
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .lightbox::backdrop {
+    background: rgba(8, 2, 20, 0.6);
+  }
+  .lightbox-scroll {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3.5rem 2vw 2vw;
+    overflow: auto;
+    cursor: zoom-out;
+  }
+  .lightbox-scroll img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    cursor: default;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 0.8rem;
+    right: 0.8rem;
+    z-index: 1;
+    width: 2.6rem;
+    height: 2.6rem;
+    font: 1.6rem/1 var(--font-mono);
+    cursor: pointer;
+  }
+  /* a phone held upright gets the image at a readable height, panned sideways */
+  @media (max-width: 700px) and (orientation: portrait) {
+    .lightbox-scroll {
+      justify-content: flex-start;
+      padding: 3.5rem 1rem 1rem;
+    }
+    .lightbox-scroll img {
+      max-width: none;
+      max-height: none;
+      height: min(62vh, 560px);
+      margin: auto 0;
+    }
+  }
+
+  .body-grid {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-block: 3.5rem 2rem;
+  }
+  .meta dl {
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    margin: 0;
+    display: grid;
+    gap: 1.3rem;
+  }
+  .meta dt {
+    font-size: 0.72rem;
+    margin-bottom: 0.35rem;
+  }
+  .meta dd {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .member {
+    display: block;
+  }
+  a.member {
+    width: fit-content;
+    color: var(--aero-deep);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  a.member:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .prose :global(h2) {
+    margin: 2.4rem 0 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .prose :global(h2::before) {
+    content: '';
+    flex: none;
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(h3) {
+    font-size: 1.25rem;
+    margin: 1.8rem 0 0.6rem;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.3rem;
+    margin: 0 0 1.2rem;
+  }
+  .prose :global(li) {
+    margin-bottom: 0.5rem;
+  }
+  .prose :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    padding: 0.12em 0.4em;
+    border-radius: 3px;
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.5rem 0 1.6rem;
+    font-size: 0.95rem;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    text-align: left;
+    padding: 0.65rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .prose :global(th) {
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .prose :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--leaf);
+    color: var(--text);
+  }
+  .prose :global(blockquote p:last-child) {
+    margin: 0;
+  }
+
+  /* a real chat exchange: one incoming message, then two models' replies side by side */
+  .prose :global(.chat-example) {
+    display: grid;
+    gap: 1.25rem;
+    margin: 1.2rem 0 1.4rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+  }
+  .prose :global(.chat-replies) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .prose :global(.chat-col),
+  .prose :global(.chat-msg) {
+    display: grid;
+    gap: 0.45rem;
+    justify-items: start;
+  }
+  .prose :global(.chat-label) {
+    margin: 0 0 0.15rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+  }
+  .prose :global(.bubble) {
+    margin: 0;
+    max-width: 100%;
+    padding: 0.6rem 0.85rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .prose :global(.bubble .tr) {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    font-style: italic;
+  }
+  @media (max-width: 640px) {
+    .prose :global(.chat-replies) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* real audio outputs, one player per mode */
+  .prose :global(.audio-example) {
+    display: grid;
+    gap: 1rem;
+    margin: 1.2rem 0 1.4rem;
+    padding: 1.25rem;
+  }
+  .prose :global(.audio-item) {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.9rem 1rem;
+  }
+  .prose :global(.audio-item audio) {
+    width: 100%;
+    height: 40px;
+  }
+  .prose :global(.audio-note) {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+
+  /* a real test photo with each model's top three guesses */
+  .prose :global(.geo-example) {
+    margin: 1.2rem 0 1.4rem;
+    padding: 1.25rem 1.25rem 0.4rem;
+    border: 1px solid var(--line);
+  }
+  .prose :global(.geo-example img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .prose :global(.geo-caption) {
+    margin: 0.7rem 0 0.6rem;
+  }
+  .prose :global(.geo-example table) {
+    margin-bottom: 0.6rem;
+  }
+  /* wide tables scroll sideways on their own instead of widening the page */
+  @media (max-width: 720px) {
+    .prose :global(table) {
+      display: block;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+  @media (max-width: 640px) {
+    .prose :global(.geo-example) {
+      padding: 0.9rem 0.6rem 0.2rem;
+    }
+    .prose :global(.geo-example th),
+    .prose :global(.geo-example td) {
+      padding: 0.5rem 0.4rem;
+      font-size: 0.82rem;
+    }
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 2rem 1.25rem;
+  }
+  /* Project pages end with the pager, so the footer meadow can start sooner. */
+  :global(body .site-footer.site-footer) {
+    padding-top: 110px;
+  }
+  @media (max-width: 700px) {
+    :global(body .site-footer.site-footer) {
+      padding-top: 64px;
+    }
+  }
+  .prose > :global(:last-child) {
+    margin-bottom: 0;
+  }
+  .pager-link {
+    display: grid;
+    gap: 0.3rem;
+    max-width: 48%;
+    padding: 1rem 1.25rem;
+    text-decoration: none;
+    transition:
+      border-color 0.2s,
+      transform 0.2s;
+  }
+  .pager-link:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+  .pager-link--next {
+    text-align: right;
+    margin-left: auto;
+  }
+  .pager-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pager-link--next .pager-label {
+    justify-content: flex-end;
+  }
+  .pager-label :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .pager-title {
+    font-size: 1.15rem;
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .body-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .meta dl {
+      position: static;
+    }
+  }
+
+  /* ================= Frutiger Aero overrides ================= */
+  .project {
+    background:
+      radial-gradient(1000px 400px at 15% 0%, rgba(150, 220, 255, 0.35), transparent 70%),
+      linear-gradient(180deg, #eaf9ff 0%, #dff4ff 100%);
+  }
+  .project-hero,
+  .project--game .project-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: calc(var(--header-h) + 3.5rem) 0 7rem;
+    background: linear-gradient(180deg, #0857b5 0%, #1f86e0 45%, #3ea6ee 80%, #6cc4f6 100%);
+    border-bottom: 0;
+  }
+  .ph-rays {
+    position: absolute;
+    right: calc(12% - 900px);
+    top: -900px;
+    width: 1800px;
+    height: 1800px;
+    background: repeating-conic-gradient(rgba(255, 255, 255, 0.14) 0deg 4deg, transparent 4deg 11deg);
+    -webkit-mask: radial-gradient(circle, #000 0 6%, transparent 40%);
+    mask: radial-gradient(circle, #000 0 6%, transparent 40%);
+    animation: ph-spin 140s linear infinite;
+  }
+  @keyframes ph-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .back {
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 50, 120, 0.6);
+  }
+  .back:hover {
+    color: #e6ffbc;
+  }
+  .eyebrow,
+  .project--game .eyebrow {
+    color: #fff;
+  }
+  .project-title,
+  .project--game .project-title {
+    font-family: var(--font-head);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: #fff;
+    background: none;
+    -webkit-text-fill-color: #fff;
+    text-shadow:
+      0 2px 0 rgba(0, 50, 120, 0.3),
+      0 0 26px rgba(170, 230, 255, 0.8);
+  }
+  .project-subtitle {
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-shadow: 0 1px 3px rgba(0, 50, 120, 0.6);
+  }
+  .project-summary {
+    color: #eef9ff;
+    text-shadow: 0 1px 3px rgba(0, 50, 120, 0.6);
+  }
+  .cover-win {
+    align-self: center;
+  }
+  /* long titles wrap, and the second line runs under the window buttons */
+  .wrap-bar {
+    align-items: flex-start;
+    padding: 7px 10px 7px 4px;
+  }
+  .wrap-bar .win-icon {
+    margin-top: 1px;
+  }
+  .cover-name {
+    display: block;
+    min-width: 0;
+    line-height: 20px;
+  }
+  .cover-name::before {
+    content: '';
+    float: right;
+    width: 88px;
+    height: 20px;
+  }
+  .hero-cover,
+  .project--game .hero-cover {
+    border: 1px solid rgba(22, 64, 112, 0.5);
+    box-shadow: none;
+    border-radius: 3px;
+    background: #fff;
+  }
+  .hero-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.06) 44%, transparent 45%);
+    pointer-events: none;
+  }
+
+  .body-grid {
+    padding-top: 3rem;
+  }
+  .meta {
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + 1.2rem);
+  }
+  .meta dl {
+    padding: 1.2rem 1.2rem 1.3rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(225, 243, 255, 0.82));
+    border: 1px solid #fff;
+    box-shadow:
+      0 12px 30px rgba(0, 80, 160, 0.2),
+      inset 0 1px 0 #fff,
+      inset 0 0 0 1px rgba(120, 190, 240, 0.35);
+  }
+  .meta dt {
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--aero);
+  }
+  .meta dd {
+    color: var(--ink);
+  }
+  .prose-win {
+    min-width: 0;
+  }
+  .prose {
+    padding: clamp(1.2rem, 3vw, 2.2rem) clamp(1.2rem, 3vw, 2.4rem);
+    color: #1f466d;
+    max-width: none;
+  }
+  .prose :global(h2) {
+    font-family: var(--font-head);
+    font-weight: 300;
+    font-size: 1.9rem;
+    color: var(--aero);
+  }
+  .prose :global(h2::before),
+  .project--research .prose :global(h2::before),
+  .project--game .prose :global(h2::before) {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff 0 14%, #8fe0ff 30%, #1c8fe6 70%, #0a4f9e 100%);
+    box-shadow: 0 1px 2px rgba(0, 40, 90, 0.4);
+  }
+  .prose :global(h3) {
+    font-family: var(--font-head);
+    color: var(--aero-deep);
+  }
+  .prose :global(li::marker) {
+    color: var(--aero);
+  }
+  .prose :global(strong) {
+    color: var(--ink);
+  }
+  .prose :global(code) {
+    background: #e6f4ff;
+    border: 1px solid #bfe0f7;
+    color: #0a4f9e;
+  }
+  .prose :global(table) {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #a9d5f4;
+  }
+  .prose :global(th) {
+    font-family: var(--font-body);
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
+    background: linear-gradient(180deg, #8fd8ff 0%, #3cb0f0 48%, #1690e0 52%, #46bff8 100%);
+    text-shadow: 0 1px 1px rgba(0, 40, 100, 0.5);
+  }
+  .prose :global(td) {
+    border-color: #d3eafa;
+    background: #fff;
+  }
+  .prose :global(blockquote) {
+    border-left-color: var(--aqua);
+    background: #eef8ff;
+  }
+  .prose :global(figure.demo video),
+  .prose :global(figure.yt .yt-play),
+  .prose :global(figure.yt .yt-frame) {
+    background: #0a3f80;
+    border: 1px solid rgba(22, 64, 112, 0.5);
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 6px rgba(190, 228, 252, 0.8),
+      0 0 0 7px rgba(22, 64, 112, 0.35),
+      0 14px 30px rgba(0, 60, 140, 0.3);
+    overflow: hidden;
+  }
+  .prose :global(figure.demo) {
+    margin: 1.6rem 6px 1.8rem;
+  }
+  .prose :global(figure.yt .yt-button) {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: var(--gloss-green);
+    border: 1px solid #3d9a12;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 6px 16px rgba(0, 40, 0, 0.4);
+  }
+  .prose :global(figure.yt .yt-button::after) {
+    transform: translate(-30%, -50%);
+    border-width: 14px 0 14px 22px;
+    filter: drop-shadow(0 1px 1px rgba(30, 80, 0, 0.6));
+  }
+  .prose :global(figure.demo figcaption) {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .prose :global(.audio-item),
+  .prose :global(.chat-example),
+  .prose :global(.geo-example) {
+    border-radius: 12px;
+    border-color: #bfe0f7;
+    background: linear-gradient(180deg, #ffffff, #eef8ff);
+  }
+  .pager-link {
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(225, 243, 255, 0.85));
+    border: 1px solid #fff;
+    box-shadow:
+      0 10px 26px rgba(0, 80, 160, 0.18),
+      inset 0 1px 0 #fff;
+  }
+  .pager-link:hover {
+    box-shadow:
+      0 0 0 3px rgba(130, 210, 255, 0.55),
+      0 14px 30px rgba(0, 80, 160, 0.25);
+  }
+  .pager-label {
+    font-family: var(--font-body);
+    color: var(--aero);
+  }
+  .pager-title {
+    font-family: var(--font-head);
+    color: var(--ink);
+  }
+  .lightbox {
+    background: rgba(5, 40, 90, 0.88);
+  }
+  .lightbox-close {
+    border-radius: 6px;
+    background: linear-gradient(180deg, #f3b6a6 0%, #e0705a 46%, #c63a22 52%, #e0613f 100%);
+    border: 1px solid #7a1e0e;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  @media (max-width: 900px) {
+    .meta {
+      position: static;
+    }
+    .ph-scene :global(.cloud) {
+      display: none;
+    }
+  }
+
+  .prose :global(.chat-label) {
+    font-family: var(--font-body);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--aero);
+  }
+  .prose :global(.bubble) {
+    border: 1px solid;
+    border-radius: 14px;
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 4px 10px rgba(0, 70, 150, 0.15);
+  }
+  .prose :global(.bubble--in) {
+    border-color: #8ccbf2;
+    background: linear-gradient(180deg, #ffffff 0%, #e3f3ff 50%, #d2ebfd 51%, #e8f6ff 100%);
+    border-bottom-left-radius: 4px;
+  }
+  .prose :global(.bubble--base) {
+    border-color: #b9c9d8;
+    background: linear-gradient(180deg, #ffffff, #eef2f6);
+    color: #3a5572;
+  }
+  .prose :global(.bubble--bot) {
+    border-color: #79c94a;
+    background: linear-gradient(180deg, #f6ffe8 0%, #dff7c4 50%, #cdf0a6 51%, #e6fad0 100%);
+    border-bottom-right-radius: 4px;
+  }
+  .prose :global(.bubble .tr) {
+    color: #5f7f9e;
+  }
+
+  .project-title--long,
+  .project--research .project-title--long {
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+    line-height: 1.15;
+  }
+  .project-title--mid {
+    font-size: clamp(1.9rem, 2.7vw, 2.15rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .prose :global(.audio-example) {
+    border: 1px solid #bfe0f7;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #e9f6ff, #d6eefc);
+    box-shadow: inset 0 1px 0 #fff;
+  }
+  .prose :global(.audio-item) {
+    border: 1px solid #bfe0f7;
+    border-left: 4px solid var(--aqua);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #ffffff, #f2f9ff);
+    box-shadow: 0 4px 12px rgba(0, 70, 150, 0.12);
+  }
+  .prose :global(.audio-item audio) {
+    color-scheme: light;
+  }
+  .prose :global(.audio-note) {
+    color: var(--ink-soft);
+  }
+  .prose :global(.geo-example img) {
+    border: 1px solid rgba(22, 64, 112, 0.45);
+    border-radius: 6px;
+    box-shadow:
+      0 0 0 5px rgba(190, 228, 252, 0.8),
+      0 0 0 6px rgba(22, 64, 112, 0.3),
+      0 10px 24px rgba(0, 60, 140, 0.25);
+  }
+  .prose :global(.geo-example p:has(> img)) {
+    margin: 6px;
+  }
+  .prose :global(.geo-caption) {
+    margin-top: 1rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    color: var(--ink-soft);
+  }
+  .prose :global(.geo-example tr:nth-child(1) strong) {
+    color: #2c8a0e;
+  }
+
+  .lightbox-scroll img {
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 6px;
+    box-shadow:
+      0 0 0 6px rgba(190, 228, 252, 0.35),
+      0 24px 60px rgba(0, 20, 60, 0.6);
+  }
+
+  /* Plot sections stay closed until the reader asks for spoilers. */
+  .prose :global(details.spoiler) {
+    margin: 0.4rem 0 0.6rem;
+    border: 1px solid #a9d5f4;
+    border-radius: 10px;
+    background: #eef8ff;
+    overflow: hidden;
+  }
+  .prose :global(details.spoiler > summary) {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.1rem;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--aero-deep);
+    background: linear-gradient(180deg, #ffffff 0%, #e4f3ff 48%, #d4ecff 52%, #eaf6ff 100%);
+    user-select: none;
+  }
+  .prose :global(details.spoiler > summary::-webkit-details-marker) {
+    display: none;
+  }
+  .prose :global(details.spoiler > summary::before) {
+    content: "";
+    flex: none;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent var(--aero);
+    transition: transform 0.2s ease;
+  }
+  .prose :global(details.spoiler[open] > summary::before) {
+    transform: rotate(90deg);
+  }
+  .prose :global(details.spoiler > summary:hover) {
+    color: var(--aero);
+  }
+  .prose :global(details.spoiler > summary:focus-visible) {
+    outline: 2px solid var(--aero);
+    outline-offset: -2px;
+  }
+  .prose :global(details.spoiler > p) {
+    margin: 0;
+    padding: 0.9rem 1.1rem 1rem;
+    border-top: 1px solid #d3eafa;
+    background: #fff;
+  }
+</style>

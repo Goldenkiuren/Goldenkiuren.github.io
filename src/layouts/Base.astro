@@ -1,0 +1,549 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Defs from '../components/aero/Defs.astro';
+import Grass from '../components/aero/Grass.astro';
+import Bubbles from '../components/aero/Bubbles.astro';
+import { links, name } from '../data/profile';
+import { t, otherLang, type Lang } from '../i18n/ui';
+import { url } from '../lib/url';
+
+interface Props {
+  lang: Lang;
+  /** Path of this page without the language prefix, e.g. "" or "projects/geowarlock/" */
+  path?: string;
+  title?: string;
+  description?: string;
+}
+
+const { lang, path = '', title, description } = Astro.props;
+const s = t(lang);
+const alt = otherLang(lang);
+const pageTitle = title ? `${title} · ${name}` : s.siteTitle;
+const pageDescription = description ?? s.siteDescription;
+const home = url(`${lang}/`);
+const altHref = url(`${alt}/${path}`);
+const canonical = new URL(url(`${lang}/${path}`), Astro.site);
+// pages other than home and projects (the 404) share the home page's preview
+const ogSlug = path.startsWith('projects/') ? path.split('/')[1] : 'home';
+const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
+---
+
+<!doctype html>
+<html lang={s.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={new URL(url(`en/${path}`), Astro.site)} />
+    <link rel="alternate" hreflang="pt-BR" href={new URL(url(`pt/${path}`), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(url(`en/${path}`), Astro.site)} />
+    <link rel="icon" href={url('favicon.svg') + '?v=ball'} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png') + '?v=ball'} />
+    <meta name="theme-color" content="#1f8ae6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={s.locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <Defs />
+    <a class="skip-link" href="#main">{s.skip}</a>
+
+    <header class="site-header" data-header>
+      <div class="container header-inner">
+        <a class="brand" href={home} aria-label={name}>
+          <span class="brand-orb" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <defs>
+                <clipPath id="bo-clip"><circle cx="32" cy="32" r="30"></circle></clipPath>
+                <linearGradient id="bo-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1673d8"></stop><stop offset="1" stop-color="#8fdcff"></stop></linearGradient>
+                <linearGradient id="bo-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36b2f2"></stop><stop offset="1" stop-color="#0a4f9e"></stop></linearGradient>
+                <radialGradient id="bo-sun"><stop offset="0" stop-color="#fff"></stop><stop offset=".4" stop-color="#fff8c0"></stop><stop offset="1" stop-color="#fff8c0" stop-opacity="0"></stop></radialGradient>
+                <linearGradient id="bo-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"></stop><stop offset="1" stop-color="#fff" stop-opacity=".05"></stop></linearGradient>
+              </defs>
+              <g clip-path="url(#bo-clip)">
+                <rect width="64" height="34" fill="url(#bo-sky)"></rect>
+                <circle class="bo-sun" cx="44" cy="15" r="11" fill="url(#bo-sun)"></circle>
+                <path class="bo-cloud" d="M10 22 a5 5 0 0 1 9-3 a6 6 0 0 1 11 2 a4 4 0 0 1 0 8 h-19 a4 4 0 0 1 -1-7z" fill="#fff"></path>
+                <rect y="33" width="64" height="31" fill="url(#bo-sea)"></rect>
+                <path class="bo-wave" d="M-32 34 q8 -3 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0" stroke="#fff" stroke-width="1.6" fill="none"></path>
+                <path d="M14 64 q2 -12 0 -18 M20 64 q-3 -10 1 -16 M48 64 q3 -11 -1 -17" stroke="#5fd13a" stroke-width="3" fill="none" stroke-linecap="round"></path>
+                <circle class="bo-bub" cx="34" cy="52" r="2.2" fill="none" stroke="#fff" stroke-opacity=".85"></circle>
+                <circle class="bo-bub bo-bub--2" cx="39" cy="54" r="1.4" fill="none" stroke="#fff" stroke-opacity=".85"></circle>
+              </g>
+              <circle cx="32" cy="32" r="30" fill="none" stroke="#0a4a96" stroke-width="1.5"></circle>
+              <circle cx="32" cy="32" r="28.5" fill="none" stroke="#fff" stroke-opacity=".5"></circle>
+              <ellipse cx="32" cy="17" rx="20" ry="11" fill="url(#bo-gloss)"></ellipse>
+            </svg>
+          </span>
+          <span class="brand-text">{name}</span>
+        </a>
+
+        <nav class="nav" id="site-nav" aria-label="Main" data-nav>
+          <a href={`${home}#ai`}>{s.nav.ai}</a>
+          <a href={`${home}#research`}>{s.nav.research}</a>
+          <a href={`${home}#games`}>{s.nav.games}</a>
+          <a href={`${home}#others`}>{s.nav.others}</a>
+        </nav>
+
+        <a class="lang-switch" href={altHref} hreflang={alt === 'pt' ? 'pt-BR' : 'en'} data-lang-switch={alt} aria-label={s.switchLabel} title={s.switchLabel}>
+          <Icon name="globe" />
+          <span class="lang-current" aria-hidden="true">{lang.toUpperCase()}</span>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <span class="lang-other" aria-hidden="true">{s.switchShort}</span>
+        </a>
+
+        <button class="menu-btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label={s.menu} data-menu>
+          <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+            <rect class="bar bar-1" x="2" y="3" width="12" height="2" />
+            <rect class="bar bar-2" x="2" y="7" width="12" height="2" />
+            <rect class="bar bar-3" x="2" y="11" width="12" height="2" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-scene" aria-hidden="true"><Bubbles count={10} seed={21} /><Grass height={120} seed={13} flowers={false} /></div>
+      <div class="container footer-inner">
+        <div>
+          <p class="footer-name">{name}</p>
+          <p class="footer-note">{s.footer.built} © {new Date().getFullYear()}</p>
+        </div>
+        <div class="footer-links">
+          <a href={links.github} rel="me noopener" target="_blank" aria-label="GitHub"><Icon name="github" /></a>
+          <a href={links.linkedin} rel="me noopener" target="_blank" aria-label="LinkedIn"><Icon name="linkedin" /></a>
+          <a href="#top" class="to-top" aria-label={s.footer.top}><Icon name="arrow-up" /></a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // solid header after scrolling
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const onScroll = () => header?.classList.toggle('is-solid', window.scrollY > 24);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      // mobile menu
+      const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu]');
+      const nav = document.querySelector<HTMLElement>('[data-nav]');
+      const setMenu = (open: boolean) => {
+        menuBtn?.setAttribute('aria-expanded', String(open));
+        nav?.classList.toggle('is-open', open);
+        header?.classList.toggle('menu-open', open);
+      };
+      menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+      nav?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setMenu(false);
+      });
+      // a tap anywhere outside the open menu closes it
+      document.addEventListener('click', (e) => {
+        if (menuBtn?.getAttribute('aria-expanded') !== 'true') return;
+        const target = e.target as Node;
+        if (!nav?.contains(target) && !menuBtn.contains(target)) setMenu(false);
+      });
+      window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setMenu(false));
+
+      // remember the language picked with the switch (used by the root redirect)
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((a) =>
+        a.addEventListener('click', () => {
+          try {
+            localStorage.setItem('lang', a.dataset.langSwitch ?? 'en');
+          } catch {}
+        }),
+      );
+
+      // reveal on scroll
+      const items = document.querySelectorAll<HTMLElement>('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-visible');
+                io.unobserve(e.target);
+              }
+            }),
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        items.forEach((el) => io.observe(el));
+      } else {
+        items.forEach((el) => el.classList.add('is-visible'));
+      }
+    </script>
+
+    <style>
+      .site-header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 50;
+        height: var(--header-h);
+        padding-top: 8px;
+      }
+      .header-inner {
+        position: relative;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0 8px 0 10px;
+        border-radius: 28px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(238, 248, 255, 0.66) 48%, rgba(212, 236, 255, 0.58) 52%, rgba(236, 248, 255, 0.72) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow:
+          0 8px 24px rgba(0, 70, 150, 0.22),
+          inset 0 1px 0 #fff,
+          inset 0 -1px 0 rgba(120, 190, 240, 0.5);
+        backdrop-filter: blur(14px) saturate(1.6);
+        -webkit-backdrop-filter: blur(14px) saturate(1.6);
+        transition: background 0.3s ease;
+      }
+      .site-header.is-solid .header-inner {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 249, 255, 0.78) 48%, rgba(215, 238, 255, 0.72) 52%, rgba(240, 249, 255, 0.85) 100%);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: var(--aero-deep);
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-right: auto;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+      .brand:hover {
+        color: var(--aero-deep);
+      }
+      .brand-orb {
+        position: relative;
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        filter: drop-shadow(0 2px 4px rgba(0, 50, 120, 0.4));
+        transition: transform 0.3s ease;
+      }
+      .brand-orb svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .bo-wave {
+        animation: bo-wave 3.5s linear infinite;
+      }
+      @keyframes bo-wave {
+        to {
+          transform: translateX(32px);
+        }
+      }
+      .bo-cloud {
+        animation: bo-cloud 9s ease-in-out infinite alternate;
+      }
+      @keyframes bo-cloud {
+        to {
+          transform: translateX(5px);
+        }
+      }
+      .bo-bub {
+        animation: bo-bub 3s ease-in infinite;
+      }
+      .bo-bub--2 {
+        animation-delay: -1.4s;
+      }
+      @keyframes bo-bub {
+        0% {
+          transform: translateY(0);
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-16px);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bo-wave,
+        .bo-cloud,
+        .bo-bub {
+          animation: none !important;
+        }
+      }
+      .brand:hover .brand-orb {
+        transform: scale(1.1);
+      }
+      .nav {
+        display: flex;
+        gap: 0.2rem;
+      }
+      .nav a {
+        position: relative;
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--aero-deep);
+        text-decoration: none;
+        padding: 0.42rem 1rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+        transition:
+          background 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .nav a:hover {
+        color: var(--aero-deep);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(210, 238, 255, 0.7) 50%, rgba(170, 220, 255, 0.6) 51%, rgba(220, 244, 255, 0.85));
+        border-color: rgba(10, 99, 194, 0.3);
+        box-shadow:
+          inset 0 1px 0 #fff,
+          0 0 12px rgba(120, 210, 255, 0.7);
+      }
+      .lang-switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.42rem 0.95rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 999px;
+        background: var(--gloss-blue);
+        border: 1px solid #0a6cb8;
+        text-shadow: 0 1px 1px rgba(0, 40, 100, 0.55);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 3px 8px rgba(0, 80, 170, 0.3);
+        transition: filter 0.2s ease;
+      }
+      .lang-switch:hover {
+        color: #fff;
+        filter: brightness(1.1);
+      }
+      .lang-switch :global(svg) {
+        width: 16px;
+        height: 16px;
+      }
+      .lang-sep,
+      .lang-other {
+        opacity: 0.75;
+      }
+
+      .site-footer {
+        position: relative;
+        padding: 150px 0 2rem;
+        background: linear-gradient(180deg, rgba(234, 249, 255, 0) 0%, #bfe8ff 30%, #7fd0f7 100%);
+        overflow: hidden;
+      }
+      .footer-scene {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .footer-inner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+        padding: 1rem 1.4rem;
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+        border: 1px solid #fff;
+        box-shadow:
+          0 10px 28px rgba(0, 80, 160, 0.22),
+          inset 0 1px 0 #fff;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .footer-name {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--aero-deep);
+        margin: 0 0 0.1rem;
+      }
+      .footer-note {
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        margin: 0;
+      }
+      .footer-links {
+        display: flex;
+        gap: 0.6rem;
+      }
+      .footer-links a {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        color: #fff;
+        border-radius: 50%;
+        background: var(--gloss-blue);
+        border: 1px solid #0a6cb8;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 4px 10px rgba(0, 80, 170, 0.35);
+        transition:
+          filter 0.2s,
+          transform 0.15s;
+      }
+      .footer-links a:hover {
+        color: #fff;
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+      }
+      .footer-links a.to-top {
+        background: var(--gloss-green);
+        border-color: #3d9a12;
+      }
+      .footer-links :global(svg) {
+        width: 18px;
+        height: 18px;
+        filter: drop-shadow(0 1px 1px rgba(0, 40, 100, 0.5));
+      }
+
+      .lang-switch,
+      .menu-btn {
+        flex-shrink: 0;
+      }
+      @media (max-width: 440px) {
+        .header-inner {
+          gap: 0.4rem;
+        }
+        .brand {
+          min-width: 0;
+          font-size: 0.8rem;
+          gap: 0.4rem;
+          white-space: nowrap;
+        }
+        .brand > span:last-child {
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .lang-switch {
+          font-size: 0.82rem;
+        }
+        .brand-orb {
+          width: 30px;
+          height: 30px;
+        }
+        .lang-switch {
+          padding: 0.38rem 0.6rem;
+        }
+        .menu-btn {
+          width: 36px;
+          height: 36px;
+        }
+        .lang-switch :global(svg) {
+          display: none;
+        }
+      }
+      .menu-btn {
+        display: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        color: #fff;
+        border-radius: 50%;
+        background: var(--gloss-blue);
+        border: 1px solid #0a6cb8;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.9),
+          0 3px 8px rgba(0, 80, 170, 0.3);
+        cursor: pointer;
+      }
+      .menu-btn svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+      }
+      .menu-btn .bar {
+        transition: opacity 0.2s ease;
+      }
+      .menu-btn[aria-expanded='true'] .bar-2 {
+        opacity: 0;
+      }
+
+      @media (max-width: 960px) {
+        .header-inner {
+          gap: 0.6rem;
+        }
+        .menu-btn {
+          display: grid;
+        }
+        .nav {
+          position: absolute;
+          top: calc(100% + 8px);
+          left: 0;
+          right: 0;
+          flex-direction: column;
+          gap: 0.2rem;
+          padding: 0.6rem;
+          border-radius: 18px;
+          background: linear-gradient(180deg, #ffffff, #e8f6ff);
+          border: 1px solid #fff;
+          box-shadow: 0 18px 36px rgba(0, 60, 140, 0.3);
+          visibility: hidden;
+          opacity: 0;
+          transform: translateY(-8px);
+          transition:
+            opacity 0.2s ease,
+            transform 0.2s ease,
+            visibility 0.2s;
+        }
+        .nav.is-open {
+          visibility: visible;
+          opacity: 1;
+          transform: none;
+        }
+        .nav a {
+          font-size: 1.1rem;
+          padding: 0.8rem 1rem;
+        }
+        :global(html:not(.js)) .nav {
+          position: static;
+          visibility: visible;
+          opacity: 1;
+          transform: none;
+          flex-direction: row;
+          padding: 0;
+          background: none;
+          border: 0;
+          box-shadow: none;
+        }
+        :global(html:not(.js)) .menu-btn {
+          display: none;
+        }
+      }
+    </style>
+  </body>
+</html>

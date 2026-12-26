@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Bubbles from '../components/aero/Bubbles.astro';
+import Fish from '../components/aero/Fish.astro';
+import { url } from '../lib/url';
+import { t } from '../i18n/ui';
+const en = t('en').notFound;
+const pt = t('pt').notFound;
+---
+
+<Base lang="en" title="404">
+  <section class="nf">
+    <div class="scene" aria-hidden="true">
+      <div class="caustics"></div>
+      <Bubbles count={18} seed={404} />
+      <Fish kind="clown" size={60} top="30%" dur={26} />
+      <Fish kind="blue" size={70} top="68%" dur={34} delay={12} reverse />
+    </div>
+    <div class="container">
+      <div class="win nf-win">
+        <div class="win-bar"><span class="win-icon"></span><span>404</span><span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span></div>
+        <div class="win-body nf-body">
+          <p class="code">404</p>
+          <h1>{en.title}</h1>
+          <p lang="pt-BR" class="pt">{pt.title}</p>
+          <p>{en.text} <span lang="pt-BR">{pt.text}</span></p>
+          <div class="actions">
+            <a class="btn btn--primary" href={url('en/')}>{en.home}</a>
+            <a class="btn btn--ghost" href={url('pt/')} lang="pt-BR">{pt.home}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--header-h) + 2rem) 0 3rem;
+    background: linear-gradient(180deg, #4fc0f5 0%, #239ce8 30%, #0b74cf 70%, #075cb0 100%);
+  }
+  .nf .caustics {
+    opacity: 0.45;
+  }
+  .nf-win {
+    max-width: 620px;
+  }
+  .nf-body {
+    padding: 1.6rem 2rem 2rem;
+  }
+  .code {
+    margin: 0;
+    font-size: clamp(5rem, 16vw, 8.5rem);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--aero);
+    -webkit-box-reflect: below -0.12em linear-gradient(transparent 55%, rgba(255, 255, 255, 0.35));
+  }
+  h1 {
+    margin: 1.4rem 0 0.2rem;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .pt {
+    margin: 0 0 0.8rem;
+    font-size: 1.2rem;
+    color: var(--ink-soft);
+  }
+  .actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.2rem;
+  }
+</style>
