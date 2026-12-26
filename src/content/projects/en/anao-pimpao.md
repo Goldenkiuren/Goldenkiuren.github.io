@@ -1,6 +1,6 @@
 ---
 title: Anão Pimpão contra o Cavaleiro que roubou o arco-íris
-subtitle: Pimpão the Dwarf vs. the Knight Who Stole the Rainbow, a top-down action game in GameMaker
+subtitle: A top-down action game in GameMaker
 summary: A dwarf mines, chops wood and fights waves of monsters. When he dies, he spends it all on upgrades and allies until he can beat the Knight.
 category: game
 year: '2026'
@@ -50,6 +50,6 @@ The cutscenes and credits share one cutscene manager that rolls the images in ti
 <details class="spoiler">
 <summary>Spoilers ahead. Click to show the plot</summary>
 
-The intro shows Pimpão the Dwarf living with Fairy, Burger and the forest animals under a rainbow, until a dark Knight arrives in a storm, steals the rainbow into his sword, corners and kills Pimpão with it while monsters appear all around. The Goddess catches him in the clouds and sends him back with one task, mine ore and save the rainbow. That is the game itself. Every time Pimpão dies, the Goddess brings him back and lets him spend what he gathered on getting stronger, until he can beat the Knight. In the ending, Pimpão cuts the rainbow out of the defeated Knight, and it shoots back up to the sky, where the Goddess celebrates. The rainbow returns over the land, the Goddess grants Pimpão rainbow powers that let him upgrade further, and an ogre standing nearby bursts apart. A tree grows from the Knight's body with the Genie's magic, while the Knight himself ends up in hell among demons. The last scene shows Pimpão, Fairy, Burger, the Genie and a purified Sahur with the forest animals under the tree and the rainbow, and the Goddess watching from the clouds.
+The intro shows Anão Pimpão living with Fairy, Burger and the forest animals under a rainbow, until a dark Knight arrives in a storm, steals the rainbow into his sword, corners and kills Pimpão with it while monsters appear all around. The Goddess catches him in the clouds and sends him back with one task, mine ore and save the rainbow. That is the game itself. Every time Pimpão dies, the Goddess brings him back and lets him spend what he gathered on getting stronger, until he can beat the Knight. In the ending, Pimpão cuts the rainbow out of the defeated Knight, and it shoots back up to the sky, where the Goddess celebrates. The rainbow returns over the land, the Goddess grants Pimpão rainbow powers that let him upgrade further, and an ogre standing nearby bursts apart. A tree grows from the Knight's body with the Genie's magic, while the Knight himself ends up in hell among demons. The last scene shows Pimpão, Fairy, Burger, the Genie and a purified Sahur with the forest animals under the tree and the rainbow, and the Goddess watching from the clouds.
 
 </details>
