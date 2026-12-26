@@ -179,6 +179,15 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
         }),
       );
 
+      // pause the scenery animations while they are scrolled out of view
+      if ('IntersectionObserver' in window) {
+        const sceneIo = new IntersectionObserver(
+          (entries) => entries.forEach((e) => e.target.classList.toggle('is-offscreen', !e.isIntersecting)),
+          { rootMargin: '120px 0px' },
+        );
+        document.querySelectorAll('.hero-scene, .scene, .footer-scene').forEach((el) => sceneIo.observe(el));
+      }
+
       // reveal on scroll
       const items = document.querySelectorAll<HTMLElement>('.reveal');
       if ('IntersectionObserver' in window) {
@@ -226,6 +235,15 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
       }
       .site-header.is-solid .header-inner {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 249, 255, 0.78) 48%, rgba(215, 238, 255, 0.72) 52%, rgba(240, 249, 255, 0.85) 100%);
+      }
+      /* phones skip the live blur, which is redrawn on every frame of scrolling */
+      @media (max-width: 700px) {
+        .header-inner,
+        .site-header.is-solid .header-inner {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(243, 250, 255, 0.95) 48%, rgba(222, 241, 255, 0.94) 52%, rgba(243, 250, 255, 0.96) 100%);
+        }
       }
       .brand {
         display: flex;
@@ -389,6 +407,13 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
           inset 0 1px 0 #fff;
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
+      }
+      @media (max-width: 700px) {
+        .footer-inner {
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.82));
+        }
       }
       .footer-name {
         font-size: 1.15rem;

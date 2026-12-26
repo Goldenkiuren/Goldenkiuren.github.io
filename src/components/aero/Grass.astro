@@ -60,6 +60,16 @@ const daisies = flowers
     animation-duration: 8s;
     animation-delay: -3s;
   }
+  @media (max-width: 700px) {
+    .grass-front,
+    .grass-back {
+      animation: none;
+    }
+    .grass {
+      transform-origin: 50% 100%;
+      animation: sway 7s ease-in-out infinite alternate;
+    }
+  }
   @keyframes sway {
     from {
       transform: skewX(-2deg);

@@ -47,6 +47,23 @@ const strands = Array.from({ length: count }, (_, i) => {
     transform-origin: 50% 100%;
     animation: weed 5s ease-in-out infinite alternate;
   }
+  @media (max-width: 700px) {
+    .strand {
+      animation: none;
+    }
+    .seaweed {
+      transform-origin: 50% 100%;
+      animation: weed-clump 5.5s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes weed-clump {
+    from {
+      transform: skewX(-4deg);
+    }
+    to {
+      transform: skewX(4deg);
+    }
+  }
   @keyframes weed {
     from {
       transform: skewX(-7deg);

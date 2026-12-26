@@ -234,6 +234,11 @@ const swoosh = 'M0 52 C 240 10 520 86 820 48 C 1080 16 1260 30 1440 58 L1440 0 L
     mask: url('../../assets/aero/caustics.svg') 0 0 / 900px 900px;
     animation: ripple-drift 30s linear infinite;
   }
+  @media (max-width: 700px) {
+    .ripples {
+      animation: none;
+    }
+  }
   @keyframes ripple-drift {
     to {
       -webkit-mask-position: 900px 450px;
