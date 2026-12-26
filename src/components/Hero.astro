@@ -69,7 +69,7 @@ const [first, ...rest] = name.split(' ');
       </div>
       <div class="win-body hero-body">
         <p class="pill-green hero-role">{s.hero.role}</p>
-        <h1 id="hero-title" class="hero-name">
+        <h1 id="hero-title" class="hero-name" data-reflection={`${first}\n${rest.join(' ')}`}>
           <span>{first}</span>
           <span>{rest.join(' ')}</span>
         </h1>
@@ -288,13 +288,32 @@ const [first, ...rest] = name.split(' ');
     letter-spacing: -0.025em;
     margin: 0 0 0.7em;
     color: var(--aero);
-    -webkit-box-reflect: below -0.1em linear-gradient(transparent 70%, rgba(255, 255, 255, 0.3));
+    position: relative;
     text-shadow:
       0 1px 0 #fff,
       0 8px 20px rgba(30, 140, 230, 0.28);
   }
   .hero-name span {
     display: block;
+  }
+  /*
+   * The reflection under the name. A flipped copy of the text, faded out, so it works in every
+   * browser (Firefox has no box-reflect). The empty text after the slash keeps screen readers
+   * from reading the name twice, and being generated content it can't be selected or copied.
+   */
+  .hero-name::after {
+    content: attr(data-reflection) / '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: -0.1em;
+    white-space: pre-line;
+    transform: scaleY(-1);
+    -webkit-mask-image: linear-gradient(transparent 70%, rgba(255, 255, 255, 0.3));
+    mask-image: linear-gradient(transparent 70%, rgba(255, 255, 255, 0.3));
+    pointer-events: none;
+    user-select: none;
   }
   .hero-tagline {
     font-size: clamp(1.05rem, 1.6vw, 1.22rem);

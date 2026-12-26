@@ -68,7 +68,7 @@ const swoosh = 'M0 52 C 240 10 520 86 820 48 C 1080 16 1260 30 1440 58 L1440 0 L
         <h2 id="ai-title" class="section-title">{s.sections.ai}</h2>
         <p class="section-intro">{s.sections.aiIntro}</p>
       </header>
-      <div class="grid grid--floor">
+      <div class="grid">
         {ai.map((p, i) => <ProjectCard project={p} lang={lang} index={i} />)}
       </div>
     </div>
@@ -180,9 +180,6 @@ const swoosh = 'M0 52 C 240 10 520 86 820 48 C 1080 16 1260 30 1440 58 L1440 0 L
   @media (min-width: 1000px) {
     .grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .grid--floor {
-      -webkit-box-reflect: below 22px linear-gradient(transparent 80%, rgba(255, 255, 255, 0.22));
     }
   }
   .swoosh {

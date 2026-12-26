@@ -20,7 +20,7 @@ const pt = t('pt').notFound;
       <div class="win nf-win">
         <div class="win-bar"><span class="win-icon"></span><span>404</span><span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span></div>
         <div class="win-body nf-body">
-          <p class="code">404</p>
+          <p class="code" data-reflection="404">404</p>
           <h1>{en.title}</h1>
           <p lang="pt-BR" class="pt">{pt.title}</p>
           <p>{en.text} <span lang="pt-BR">{pt.text}</span></p>
@@ -60,7 +60,21 @@ const pt = t('pt').notFound;
     font-weight: 300;
     line-height: 1;
     color: var(--aero);
-    -webkit-box-reflect: below -0.12em linear-gradient(transparent 55%, rgba(255, 255, 255, 0.35));
+    position: relative;
+  }
+  /* a flipped, faded copy of the number, the same reflection as the name on the home page */
+  .code::after {
+    content: attr(data-reflection) / '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    margin-top: -0.12em;
+    transform: scaleY(-1);
+    -webkit-mask-image: linear-gradient(transparent 55%, rgba(255, 255, 255, 0.35));
+    mask-image: linear-gradient(transparent 55%, rgba(255, 255, 255, 0.35));
+    pointer-events: none;
+    user-select: none;
   }
   h1 {
     margin: 1.4rem 0 0.2rem;
