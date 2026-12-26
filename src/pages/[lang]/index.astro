@@ -11,6 +11,8 @@ import Butterfly from '../../components/aero/Butterfly.astro';
 import Globe from '../../components/aero/Globe.astro';
 import { langs, t, type Lang } from '../../i18n/ui';
 import { getProjects } from '../../lib/projects';
+import { links, name } from '../../data/profile';
+import { url } from '../../lib/url';
 
 export function getStaticPaths() {
   return langs.map((lang) => ({ params: { lang } }));
@@ -22,10 +24,21 @@ const ai = await getProjects(lang, 'ai');
 const research = await getProjects(lang, 'research');
 const games = await getProjects(lang, 'game');
 const others = await getProjects(lang, 'other');
+// Tells search engines who the site belongs to, so they can tie the name, profiles and site together.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name,
+  url: new URL(url(`${lang}/`), Astro.site).href,
+  jobTitle: lang === 'pt' ? 'Cientista de Dados' : 'Data Scientist',
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'Universidade Federal do Rio Grande do Sul' },
+  sameAs: [links.github, links.linkedin],
+};
 const swoosh = 'M0 52 C 240 10 520 86 820 48 C 1080 16 1260 30 1440 58 L1440 0 L0 0 Z';
 ---
 
 <Base lang={lang}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
   <Hero lang={lang} />
 
   <!-- 01 · a glossy white room with aquariums in the walls -->

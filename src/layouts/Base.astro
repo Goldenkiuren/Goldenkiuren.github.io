@@ -64,6 +64,7 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
         <script is:inline async data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
       )
     }
+    <slot name="head" />
   </head>
   <body>
     <Defs />
