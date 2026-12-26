@@ -9,7 +9,7 @@ tags: [Códigos QR, Python, segno, zxing-cpp, NumPy, Pillow, CustomTkinter]
 repo: https://github.com/Goldenkiuren/HTQRCodeGen
 image: /images/htqrcodegen.jpg
 imageAlt: Uma foto de uma astronauta ao lado dos seus QR codes em preto e branco e colorido
-order: 1
+order: 2
 ---
 
 ## A ideia
