@@ -138,7 +138,12 @@ const cover = coverImage(d.image);
         </dl>
       </aside>
 
-      <div class="win prose-win">
+      <div
+        class="win prose-win"
+        data-video-pause={s.project.pauseVideo}
+        data-video-play={s.project.playVideo}
+        data-video-paused={s.project.paused}
+      >
         <div class="win-bar wrap-bar"><span class="win-icon"></span><span class="cover-name">{d.title}</span><span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span></div>
         <div class="win-body prose">
           <Content />
@@ -183,7 +188,7 @@ const cover = coverImage(d.image);
 </Base>
 
 <script>
-  // demo videos loop on their own, except for visitors who ask for less motion
+  // demo videos loop on their own like GIFs, except for visitors who ask for less motion
   const videos = document.querySelectorAll<HTMLVideoElement>('.prose video[autoplay]');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     videos.forEach((v) => {
@@ -191,21 +196,71 @@ const cover = coverImage(d.image);
       v.pause();
       v.controls = true;
     });
-  } else if (videos.length > 0 && 'IntersectionObserver' in window) {
-    // pause looping demos while scrolled out of view so phones don't decode video offscreen
-    const videoIo = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          const v = e.target as HTMLVideoElement;
-          if (e.isIntersecting) {
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        }),
-      { rootMargin: '120px 0px' },
-    );
-    videos.forEach((v) => videoIo.observe(v));
+  } else if (videos.length > 0) {
+    const proseWin = document.querySelector<HTMLElement>('.prose-win');
+    const pauseLabel = proseWin?.dataset.videoPause ?? 'Click to pause';
+    const playLabel = proseWin?.dataset.videoPlay ?? 'Click to resume';
+    const pausedText = proseWin?.dataset.videoPaused ?? 'Paused';
+
+    // click or tap (or Enter/Space) pauses so visitors can inspect a frame without native player chrome
+    videos.forEach((v) => {
+      const stage = document.createElement('div');
+      stage.className = 'demo-stage';
+      v.parentNode?.insertBefore(stage, v);
+      stage.appendChild(v);
+
+      const badge = document.createElement('span');
+      badge.className = 'demo-paused-badge';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.textContent = pausedText;
+      stage.appendChild(badge);
+
+      v.tabIndex = 0;
+      v.setAttribute('role', 'button');
+      v.setAttribute('aria-pressed', 'false');
+      v.title = pauseLabel;
+
+      const toggle = () => {
+        if (v.dataset.userPaused === 'true') {
+          delete v.dataset.userPaused;
+          stage.classList.remove('is-paused');
+          v.setAttribute('aria-pressed', 'false');
+          v.title = pauseLabel;
+          v.play().catch(() => {});
+        } else {
+          v.dataset.userPaused = 'true';
+          v.pause();
+          stage.classList.add('is-paused');
+          v.setAttribute('aria-pressed', 'true');
+          v.title = playLabel;
+        }
+      };
+
+      v.addEventListener('click', toggle);
+      v.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggle();
+        }
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      // pause looping demos while scrolled out of view so phones don't decode video offscreen
+      const videoIo = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            const v = e.target as HTMLVideoElement;
+            if (e.isIntersecting) {
+              if (v.dataset.userPaused !== 'true') v.play().catch(() => {});
+            } else {
+              v.pause();
+            }
+          }),
+        { rootMargin: '120px 0px' },
+      );
+      videos.forEach((v) => videoIo.observe(v));
+    }
   }
 
   // gameplay videos show a poster until clicked, so YouTube only loads for visitors who press play
@@ -276,6 +331,51 @@ const cover = coverImage(d.image);
     display: block;
     width: 100%;
     height: auto;
+  }
+  .prose :global(figure.demo .demo-stage) {
+    position: relative;
+  }
+  .prose :global(figure.demo .demo-stage video) {
+    cursor: pointer;
+  }
+  .prose :global(figure.demo .demo-paused-badge) {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.34rem 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    border-radius: 999px;
+    background: var(--gloss-blue);
+    border: 1px solid #0a6cb8;
+    text-shadow: 0 1px 1px rgba(0, 40, 100, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 4px 12px rgba(0, 40, 100, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+  .prose :global(figure.demo .demo-paused-badge::before) {
+    content: '';
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 5px 0 5px 8px;
+    border-color: transparent transparent transparent #fff;
+    filter: drop-shadow(0 1px 1px rgba(0, 40, 100, 0.5));
+  }
+  .prose :global(figure.demo .demo-stage.is-paused .demo-paused-badge) {
+    opacity: 1;
+    transform: none;
   }
   /* YouTube gameplay videos, poster first and the player after a click */
   .prose :global(figure.yt .yt-play),

@@ -46,6 +46,9 @@ export const ui = {
       prev: 'Previous project',
       enlarge: 'Open the image full size',
       close: 'Close',
+      pauseVideo: 'Click to pause',
+      playVideo: 'Click to resume',
+      paused: 'Paused',
     },
     footer: {
       built: 'Built with Astro and hosted on GitHub Pages.',
@@ -99,6 +102,9 @@ export const ui = {
       prev: 'Projeto anterior',
       enlarge: 'Ver a imagem em tamanho original',
       close: 'Fechar',
+      pauseVideo: 'Clique para pausar',
+      playVideo: 'Clique para retomar',
+      paused: 'Pausado',
     },
     footer: {
       built: 'Feito com Astro e hospedado no GitHub Pages.',
