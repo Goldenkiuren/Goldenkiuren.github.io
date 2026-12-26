@@ -6,7 +6,7 @@ import Icon from '../components/Icon.astro';
 import Defs from '../components/aero/Defs.astro';
 import Grass from '../components/aero/Grass.astro';
 import Bubbles from '../components/aero/Bubbles.astro';
-import { links, name } from '../data/profile';
+import { goatcounter, links, name } from '../data/profile';
 import { t, otherLang, type Lang } from '../i18n/ui';
 import { url } from '../lib/url';
 
@@ -57,6 +57,11 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {
+      import.meta.env.PROD && goatcounter && (
+        <script is:inline async data-goatcounter={`https://${goatcounter}.goatcounter.com/count`} src="https://gc.zgo.at/count.js" />
+      )
+    }
   </head>
   <body>
     <Defs />

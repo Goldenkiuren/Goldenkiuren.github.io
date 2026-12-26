@@ -19,7 +19,7 @@ Then open http://localhost:4321. The page reloads when you save a file.
 
 | What | File |
 | --- | --- |
-| Name and links | `src/data/profile.ts` |
+| Name, links and the visit counter (GoatCounter, cookie-free) | `src/data/profile.ts` |
 | Menu, buttons, section titles and other short texts | `src/i18n/ui.ts` |
 | Projects (one file per project and language) | `src/content/projects/en/*.md` and `src/content/projects/pt/*.md` |
 | Project screenshots, gameplay posters and demo videos | `public/images/` and `public/video/` |
