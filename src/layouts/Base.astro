@@ -54,6 +54,8 @@ const ogImage = new URL(url(`og/${lang}/${ogSlug}.png`), Astro.site);
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content={s.locale} />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Google Search Console ownership check. Keep it, or the site stops being verified. -->
+    <meta name="google-site-verification" content="A2Lix2F5UrJqdk6SXrbrJDLzgvCvGysBcGz00l9h924" />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
