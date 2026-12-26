@@ -690,6 +690,12 @@ const section = cat.section;
       transform: rotate(360deg);
     }
   }
+  /* phones keep the rays still, like on the home page */
+  @media (max-width: 700px) {
+    .ph-rays {
+      animation: none;
+    }
+  }
   .back {
     color: #fff;
     font-family: var(--font-body);

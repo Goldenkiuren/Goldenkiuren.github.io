@@ -140,6 +140,18 @@ const [first, ...rest] = name.split(' ');
       transform: rotate(360deg);
     }
   }
+  /*
+   * On phones the rays hold still. Turning an 1800 px square layer means redrawing it on every
+   * frame, which is too much for a phone. The flares skip blending for the same reason.
+   */
+  @media (max-width: 700px) {
+    .sun-rays {
+      animation: none;
+    }
+    .flare {
+      mix-blend-mode: normal;
+    }
+  }
   .flare {
     position: absolute;
     border-radius: 50%;

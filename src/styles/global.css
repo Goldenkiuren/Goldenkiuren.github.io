@@ -529,8 +529,17 @@ html.js .reveal.is-visible {
  * the live blur behind glass. There the shimmer holds still and the glass is a little more solid.
  */
 @media (max-width: 700px) {
+  /* blending the shimmer with the moving scenery under it is redone on every frame, so phones skip it */
   .caustics {
     animation: none;
+    mix-blend-mode: normal;
+    opacity: 0.22;
+  }
+  .caustics--b {
+    opacity: 0.16;
+  }
+  .aero-bubble:nth-child(2n) {
+    display: none;
   }
   .win {
     backdrop-filter: none;

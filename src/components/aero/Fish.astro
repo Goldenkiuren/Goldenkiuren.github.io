@@ -61,11 +61,12 @@ const fin = { clown: '#ff8a2a', tang: '#ffc400', blue: '#ffd23f', red: '#ff7a60'
     position: absolute;
     left: 0;
     animation: swim var(--dur) linear var(--delay) infinite;
-    filter: drop-shadow(0 6px 6px rgba(0, 40, 100, 0.25));
   }
+  /* the shadow sits on the bobbing body itself, so it is drawn once and not on every frame */
   .fish-body {
     width: 100%;
     animation: bob 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 6px 6px rgba(0, 40, 100, 0.25));
   }
   .fish--rev {
     animation-name: swim-back;

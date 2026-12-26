@@ -49,6 +49,12 @@ const { size = 70, style = '' } = Astro.props;
       transform: scaleX(0.3);
     }
   }
+  /* on phones the butterfly has no shadow, which the flapping wings would redraw on every frame */
+  @media (max-width: 700px) {
+    .butterfly {
+      filter: none;
+    }
+  }
   @keyframes drift {
     0%,
     100% {
