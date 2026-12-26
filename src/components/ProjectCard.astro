@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { t, type Lang } from '../i18n/ui';
+import { coverImage } from '../lib/images';
 import { url } from '../lib/url';
 import { projectSlug, type Project } from '../lib/projects';
 
@@ -13,6 +14,7 @@ const { project, lang, index = 0 } = Astro.props;
 const s = t(lang);
 const d = project.data;
 const href = d.placeholder ? undefined : url(`${lang}/projects/${projectSlug(project)}/`);
+const cover = coverImage(d.image);
 ---
 
 <article
@@ -28,7 +30,10 @@ const href = d.placeholder ? undefined : url(`${lang}/projects/${projectSlug(pro
   </div>
   <div class="win-body card-inner">
     <div class="card-cover">
-      <img class="cover-img" src={url(d.image)} alt={d.imageAlt ?? ''} loading="lazy" decoding="async" />
+      <picture>
+        {cover.webpSrcset && <source type="image/webp" srcset={cover.webpSrcset} sizes="(max-width: 640px) calc(100vw - 3.5rem), (max-width: 999px) calc(50vw - 3rem), 400px" />}
+        <img class="cover-img" src={cover.src} alt={d.imageAlt ?? ''} width={cover.width} height={cover.height} loading="lazy" decoding="async" />
+      </picture>
       {d.placeholder && <span class="soon-badge">{s.card.soon}</span>}
     </div>
     <div class="card-body">
@@ -43,7 +48,7 @@ const href = d.placeholder ? undefined : url(`${lang}/projects/${projectSlug(pro
       <p class="card-summary">{d.summary}</p>
       {
         d.tags.length > 0 && (
-          <ul class="tags" aria-label="Tags">
+          <ul class="tags" aria-label={s.card.tags}>
             {d.tags.slice(0, 5).map((tag) => (
               <li class="tag">{tag}</li>
             ))}
@@ -157,6 +162,11 @@ const href = d.placeholder ? undefined : url(`${lang}/projects/${projectSlug(pro
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-bottom: 1px solid rgba(22, 64, 112, 0.25);
+  }
+  .card-cover picture {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .card-cover::after {
     /* glass shine over the screenshot, sweeps across on hover */

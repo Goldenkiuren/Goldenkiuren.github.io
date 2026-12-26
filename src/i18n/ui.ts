@@ -11,17 +11,16 @@ export const ui = {
     siteDescription:
       'Portfolio of Augusto Mattei Grohmann, data scientist with a B.Sc. in Computer Science from UFRGS. AI projects and games.',
     skip: 'Skip to content',
+    navLabel: 'Main',
     nav: { ai: 'AI projects', research: 'Research', games: 'Games', others: 'Others' },
     switchLabel: 'Ver em português',
     switchShort: 'PT',
     menu: 'Menu',
     hero: {
-      hello: 'hello, world',
       role: 'Data Scientist · Machine Learning',
       tagline:
         'I build interesting stuff using machine learning. Here are my projects, my research and the games I made.',
       ctaProjects: 'See projects',
-      scroll: 'Scroll',
     },
     sections: {
       ai: 'AI projects',
@@ -33,9 +32,10 @@ export const ui = {
       others: 'Other projects',
       othersIntro: "Other things I've worked on, outside AI and games.",
     },
-    card: { more: 'Read more', code: 'Code', soon: 'Coming soon' },
+    card: { more: 'Read more', code: 'Code', soon: 'Coming soon', tags: 'Tags' },
     project: {
       back: 'All projects',
+      details: 'Project details',
       year: 'Year',
       context: 'Context',
       team: 'Team',
@@ -64,17 +64,16 @@ export const ui = {
     siteDescription:
       'Portfólio de Augusto Mattei Grohmann, cientista de dados formado em Ciência da Computação pela UFRGS. Projetos de IA e jogos.',
     skip: 'Pular para o conteúdo',
+    navLabel: 'Principal',
     nav: { ai: 'Projetos de IA', research: 'Pesquisa', games: 'Jogos', others: 'Outros' },
     switchLabel: 'View in English',
     switchShort: 'EN',
     menu: 'Menu',
     hero: {
-      hello: 'olá, mundo',
       role: 'Cientista de Dados · Machine Learning',
       tagline:
         'Crio coisas interessantes com machine learning. Aqui estão meus projetos, minha pesquisa e os jogos que fiz.',
       ctaProjects: 'Ver projetos',
-      scroll: 'Role',
     },
     sections: {
       ai: 'Projetos de IA',
@@ -86,9 +85,10 @@ export const ui = {
       others: 'Outros projetos',
       othersIntro: 'Outras coisas em que trabalhei, fora de IA e jogos.',
     },
-    card: { more: 'Ler mais', code: 'Código', soon: 'Em breve' },
+    card: { more: 'Ler mais', code: 'Código', soon: 'Em breve', tags: 'Etiquetas' },
     project: {
       back: 'Todos os projetos',
+      details: 'Detalhes do projeto',
       year: 'Ano',
       context: 'Contexto',
       team: 'Equipe',

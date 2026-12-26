@@ -7,6 +7,7 @@ import Grass from '../../../components/aero/Grass.astro';
 import Cloud from '../../../components/aero/Cloud.astro';
 import Butterfly from '../../../components/aero/Butterfly.astro';
 import { t, type Lang } from '../../../i18n/ui';
+import { coverImage } from '../../../lib/images';
 import { url } from '../../../lib/url';
 import { categories, getProjects, projectLang, projectSlug, type Project } from '../../../lib/projects';
 
@@ -35,6 +36,7 @@ const prev = idx > 0 ? siblings[idx - 1] : undefined;
 const next = idx < siblings.length - 1 ? siblings[idx + 1] : undefined;
 const cat = categories[d.category];
 const section = cat.section;
+const cover = coverImage(d.image);
 ---
 
 <Base lang={lang} path={`projects/${slug}/`} title={d.title} description={d.summary}>
@@ -78,7 +80,10 @@ const section = cat.section;
           <div class="win-bar wrap-bar"><span class="win-icon"></span><span class="cover-name">{d.title}</span><span class="win-ctrl" aria-hidden="true"><i class="min"></i><i class="max"></i><i class="close"></i></span></div>
           <div class="win-body hero-cover">
           <a class="zoom" href={url(d.imageFull ?? d.image)} data-zoom aria-label={s.project.enlarge}>
-            <img class="cover-img" src={url(d.image)} alt={d.imageAlt ?? ''} decoding="async" />
+            <picture>
+              {cover.webpSrcset && <source type="image/webp" srcset={cover.webpSrcset} sizes="(max-width: 900px) calc(100vw - 3.5rem), 580px" />}
+              <img class="cover-img" src={cover.src} alt={d.imageAlt ?? ''} width={cover.width} height={cover.height} fetchpriority="high" decoding="async" />
+            </picture>
           </a>
         </div>
         </div>
@@ -86,7 +91,7 @@ const section = cat.section;
     </header>
 
     <div class="container body-grid">
-      <aside class="meta" aria-label="Project details">
+      <aside class="meta" aria-label={s.project.details}>
         <dl>
           <div>
             <dt>{s.project.year}</dt>
@@ -179,12 +184,28 @@ const section = cat.section;
 
 <script>
   // demo videos loop on their own, except for visitors who ask for less motion
+  const videos = document.querySelectorAll<HTMLVideoElement>('.prose video[autoplay]');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.querySelectorAll<HTMLVideoElement>('.prose video[autoplay]').forEach((v) => {
+    videos.forEach((v) => {
       v.autoplay = false;
       v.pause();
       v.controls = true;
     });
+  } else if (videos.length > 0 && 'IntersectionObserver' in window) {
+    // pause looping demos while scrolled out of view so phones don't decode video offscreen
+    const videoIo = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        }),
+      { rootMargin: '120px 0px' },
+    );
+    videos.forEach((v) => videoIo.observe(v));
   }
 
   // gameplay videos show a poster until clicked, so YouTube only loads for visitors who press play
@@ -207,24 +228,41 @@ const section = cat.section;
   const box = document.querySelector<HTMLDialogElement>('dialog.lightbox');
   if (box) {
     const big = box.querySelector('img')!;
-    const open = (src: string, alt: string) => {
+    const enlargeLabel = box.getAttribute('aria-label') ?? '';
+    let opener: HTMLElement | null = null;
+    const open = (src: string, alt: string, trigger?: HTMLElement | null) => {
+      opener = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       big.src = src;
       big.alt = alt;
       box.showModal();
       const scroller = box.querySelector('.lightbox-scroll')!;
       scroller.scrollLeft = 0;
     };
+    box.addEventListener('close', () => {
+      opener?.focus();
+      opener = null;
+    });
     document.querySelectorAll<HTMLAnchorElement>('a[data-zoom]').forEach((a) => {
       a.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        open(a.href, a.querySelector('img')?.alt ?? '');
+        open(a.href, a.querySelector('img')?.alt ?? '', a);
       });
     });
     document.querySelectorAll<HTMLImageElement>('.prose img').forEach((img) => {
       if (img.closest('a')) return;
       img.classList.add('zoomable');
-      img.addEventListener('click', () => open(img.currentSrc || img.src, img.alt));
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? `${img.alt} — ${enlargeLabel}` : enlargeLabel);
+      const activate = () => open(img.currentSrc || img.src, img.alt, img);
+      img.addEventListener('click', activate);
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
     });
     box.addEventListener('click', (e) => {
       // a tap on the dark area or the button closes, a tap on the image does not
@@ -341,6 +379,11 @@ const section = cat.section;
     width: 100%;
     height: 100%;
     cursor: zoom-in;
+  }
+  .zoom picture {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .prose :global(img.zoomable) {
     cursor: zoom-in;

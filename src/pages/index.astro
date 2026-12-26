@@ -14,7 +14,9 @@ const pt = url('pt/');
     <!-- Google Search Console ownership check. Keep it, or the site stops being verified. -->
     <meta name="google-site-verification" content="A2Lix2F5UrJqdk6SXrbrJDLzgvCvGysBcGz00l9h924" />
     <link rel="canonical" href={new URL(en, Astro.site)} />
-    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('favicon.svg') + '?v=ball'} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png') + '?v=ball'} />
+    <meta name="theme-color" content="#1f8ae6" />
     <script is:inline define:vars={{ en, pt }}>
       // Saved choice first, then the browser language. English is the default.
       var saved = null;
@@ -34,12 +36,12 @@ const pt = url('pt/');
         min-height: 100vh;
         display: grid;
         place-items: center;
-        background: #0d0420;
-        color: #f3ecff;
+        background: linear-gradient(180deg, #eaf9ff 0%, #d6f1ff 100%);
+        color: #0b3560;
         font-family: system-ui, sans-serif;
       }
       a {
-        color: #ff8fc1;
+        color: #0a63c2;
         margin: 0 0.5rem;
       }
     </style>
