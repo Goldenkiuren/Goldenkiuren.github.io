@@ -10,7 +10,7 @@ demo: https://www.inf.ufrgs.br/lobogames/superapp/visualizador-21-alquerque/
 image: /images/21-jogos.jpg
 imageFull: /images/21-jogos-2x.jpg
 imageAlt: O visualizador no fim de uma partida de Alquerque, em que uma peça branca acabou de capturar três peças pretas num só turno, com as peças capturadas marcadas no tabuleiro e o lance explicado no comentário
-order: 1
+order: 2
 ---
 
 ## A ideia

@@ -10,7 +10,7 @@ demo: https://www.inf.ufrgs.br/lobogames/superapp/visualizador-21-alquerque/
 image: /images/21-jogos.jpg
 imageFull: /images/21-jogos-2x.jpg
 imageAlt: The viewer at the end of an Alquerque match, where a white piece has just captured three black pieces in one turn, with the captured pieces marked on the board and the move explained in the commentary
-order: 1
+order: 2
 ---
 
 ## The idea
